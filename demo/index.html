@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Figurehead: a face for your assistant</title><meta name="description" content="A live demo of Figurehead, a React avatar that listens, thinks, speaks and looks at what it is talking about."><link rel="icon" href="icon.png">
+<style>
+*{box-sizing:border-box}body{font:15px/1.5 "Google Sans Text",system-ui,sans-serif;color:#202124;max-width:1160px;margin:32px auto 64px;padding:0 20px}
+h1{font-size:28px;font-weight:500;margin:0}h2{font-size:20px;font-weight:500;margin:36px 0 12px}a{color:#0051fe}.b{padding:7px 14px;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:#f1f3f4;border-radius:99px;padding:7px 14px;cursor:pointer}button:hover{background:#e6e9ec}button:focus-visible{outline:2px solid #0051fe;outline-offset:2px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+#steps{margin:12px 0 0}#steps button{position:relative;overflow:hidden;flex:1 0 auto}#steps button[aria-current]{background:#dfe9ff;color:#0038b0}
+#steps i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#0051fe;transform-origin:left;transform:scaleX(0)}
+.stage{display:grid;grid-template-columns:1fr 1fr;gap:12px}.panel{background:#f8f9fa;border-radius:20px;height:440px;position:relative}
+#big{width:100%;height:400px;display:block}#name{text-align:center;color:#5f6368}
+#chat{padding:24px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px}
+.m{max-width:85%;padding:10px 14px;border-radius:18px;background:#fff;align-self:flex-start}.m.u{align-self:flex-end;background:#0051fe;color:#fff}.m.s{background:none;color:#5f6368;padding:0 4px}
+#go{align-self:flex-start;background:#202124;color:#fff}#go.look{box-shadow:0 0 0 4px #bcd0ff}[hidden]{display:none!important}
+#cast{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}#cast button{background:#f8f9fa;border-radius:16px;padding:8px 8px 12px}#cast button[aria-pressed=true]{background:#dfe9ff}#cast canvas{width:100%;aspect-ratio:1;display:block}
+@media(max-width:760px){.stage{grid-template-columns:1fr}#cast{grid-template-columns:repeat(2,1fr)}.panel{height:360px}#big{height:320px}}
+</style>
+<header><h1>Figurehead</h1><div class="row"><a class="b" href="https://github.com/ordnary-com/figurehead">GitHub</a><button id="play"></button></div></header>
+<div class="stage"><div class="panel"><canvas id="big"></canvas><div id="name"></div></div>
+<div class="panel" id="chat"><div class="m u" id="q"></div><div class="m s" id="st"></div><div class="m" id="a"></div><button id="go">Open DNS settings</button><div class="m u" id="q2">That worked, thank you!</div><div class="m" id="a2">Great! Enjoy your new domain.</div></div></div>
+<div class="row" id="steps"></div>
+<h2>Pick a character</h2><div id="cast"></div>
+<h2>Or pick a feeling</h2><div class="row" id="feelings"></div>
+<script type="module">
+import { createFigurehead } from "./core/state.js"; import { mount } from "./core/render.js"; import { FEELING_NAMES } from "./core/feelings.js";
+const $=id=>document.getElementById(id);
+const CAST=[['orb','barrel'],['egg','cloak'],['cube','peg'],['tower','collar'],['shield','boulder'],['gem','peg'],['bell','cloak'],['cap','vase'],['cup','barrel'],['bean','collar']];
+const Q='How do I connect my own domain?', A='That only takes a minute. Add a few DNS records to your domain and I will check them for you. You can start here.';
+// One step of the conversation: seconds, activity, feeling, and gestures at their second.
+const STEPS=[
+ ['Rests',2.5,'idle','warm',[]],
+ ['Listens',4.5,'listen','curious',[[1.4,'tilt'],[3,'soft-nod']]],
+ ['Thinks',3,'think','unsure',[]],
+ ['Looks it up',3.6,'work','calm',[]],
+ ['Speaks',7.5,'speak','warm',[[1.6,'up-nod'],[2.8,'hard-nod'],[4,'glance'],[5.2,'lean-in'],[6.4,'soft-nod']]],
+ ['Points',3.2,'idle','warm',[]],
+ ['Gets thanked',2,'listen','warm',[[1,'soft-nod']]],
+ ['Celebrates',4,'speak','delighted',[[.5,'body-lift'],[1.5,'hard-nod'],[2.6,'tilt']]],
+];
+const starts=[];let total=0;for(const s of STEPS){starts.push(total);total+=s[1]}
+
+const views=[];
+const add=(canvas,[head,body])=>{const store=createFigurehead({head,body,restingMood:'warm'});views.push({store,view:mount(canvas,store,{})});return store};
+const big=add($('big'),CAST[0]);
+let picked=0;
+const pick=i=>{picked=i;const [head,body]=CAST[i];big.character({head,body});$('name').textContent=`${head} on ${body}`;[...$('cast').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i))};
+CAST.forEach((pair,i)=>{const b=document.createElement('button');b.innerHTML=`<canvas></canvas>${pair.join(' + ')}`;b.onclick=()=>pick(i);$('cast').append(b);add(b.firstChild,pair)});
+pick(0);
+STEPS.forEach(([name],i)=>{const b=document.createElement('button');b.innerHTML=`${name}<i></i>`;b.onclick=()=>{t=starts[i];at=-1;setPlaying(true)};$('steps').append(b)});
+for(const f of FEELING_NAMES){const b=document.createElement('button');b.textContent=f[0].toUpperCase()+f.slice(1);b.onclick=()=>{setPlaying(false,true);for(const {store,view} of views){store.idle();store.feel(f);view.update({target:null})}};$('feelings').append(b)}
+
+let t=0,at=-1,fired=0,playing=true,last=performance.now();
+function setPlaying(on,moving=on){playing=on;$('play').textContent=on?'Pause':'Play';if(on)at=-1;for(const {view} of views)view.update({still:!moving})}
+$('play').onclick=()=>setPlaying(!playing);
+
+function tick(now){
+  requestAnimationFrame(tick);
+  const dt=Math.min(Math.max(now-last,0)/1000,.1);last=now;
+  if(!playing)return;
+  t+=dt;if(t>=total){t=0;at=-1;pick((picked+1)%CAST.length)}
+  let i=STEPS.length-1;while(starts[i]>t)i--;
+  const [,dur,act,feel,beats]=STEPS[i],s=t-starts[i];
+  if(i!==at){at=i;fired=beats.filter(b=>b[0]<s).length;
+    for(const {store,view} of views){store.feel(feel);store[act]();view.update({target:i===5?{current:$('go')}:null})}
+    [...$('steps').children].forEach((b,k)=>k===i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'))}
+  while(fired<beats.length&&beats[fired][0]<=s){const kind=beats[fired++][1];for(const {store} of views)store.accent(kind)}
+  if(act==='speak'){const level=s>dur-.7?0:Math.abs(Math.sin(s*8.5))*(.55+.45*Math.sin(s*2.1));for(const {store} of views)store.voice(Math.max(0,level))}
+  [...$('steps').children].forEach((b,k)=>b.lastChild.style.transform=`scaleX(${k<i?1:k===i?s/dur:0})`);
+  // The conversation follows from the time alone, so any step can be jumped to.
+  const typed=(text,share)=>text.slice(0,Math.ceil(text.length*Math.min(1,share)));
+  $('q').hidden=i<1;$('q').textContent=i===1?typed(Q,s/3.4):Q;
+  $('st').hidden=i!==2&&i!==3;$('st').textContent=i===2?'Thinking…':'Looking it up for you…';
+  $('a').hidden=i<4;$('a').textContent=i===4?typed(A,s/6.4):A;
+  $('go').hidden=!(i>4||i===4&&s>6.4);$('go').classList.toggle('look',i===5);
+  $('q2').hidden=i<6;$('a2').hidden=i<7;
+}
+setPlaying(!matchMedia('(prefers-reduced-motion: reduce)').matches);requestAnimationFrame(tick);
+</script></html>
