@@ -34,7 +34,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node scripts/accents-test.mjs && node scripts/feel-test.mjs && node scripts/calls-test.mjs",
     "test:package": "npm run build && node scripts/package-test.mjs",
-    "demo": "npm run build && node -e \"fs.rmSync('_site', { recursive: true, force: true }); fs.cpSync('demo', '_site', { recursive: true }); fs.cpSync('dist/core', '_site/core', { recursive: true }); fs.copyFileSync('.github/assets/icon.png', '_site/icon.png')\""
+    "demo": "npm run build && node -e \"fs.rmSync('_site', { recursive: true, force: true }); fs.cpSync('demo', '_site', { recursive: true }); fs.cpSync('dist/core', '_site/core', { recursive: true }); fs.copyFileSync('.github/assets/icon.png', '_site/icon.png'); fs.copyFileSync('.github/assets/bobby.png', '_site/bobby.png')\"",
+    "deploy": "npm run demo && npx wrangler deploy"
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0"
@@ -50,7 +51,7 @@
     "type": "git",
     "url": "git+https://github.com/ordnary-com/figurehead.git"
   },
-  "homepage": "https://ordnary-com.github.io/figurehead/",
+  "homepage": "https://figurehead.ordnary.com",
   "bugs": {
     "url": "https://github.com/ordnary-com/figurehead/issues"
   }
