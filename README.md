@@ -3,9 +3,13 @@
 <a href="package.json"><img src="https://img.shields.io/badge/npm-v0.2.0-CB3837?logo=npm&logoColor=white" alt="npm version"></a>
 <a href="https://discord.ordnary.com"><img src="https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
 
-This is Figurehead: a React avatar that gives an AI assistant a face. It shows feelings, looks at what it is talking about, and nods while it listens.
+Figurehead is a React component that gives your AI assistant an animated face. People can see when it is listening, when it is thinking and how it feels about what it says, instead of watching a row of loading dots.
 
-It is what the avatar of Bobby, the assistant in Ordnary's support chat, is made with.
+You tell it what the assistant is doing, and it moves to match. It leans in while it listens and nods when you ask it to, gathers into a ball while it works, and moves with the volume of a voice when it speaks. It can follow the pointer or look at the part of the page it is talking about. There are eleven feelings, and it can show every point in between. A language model can also choose the feeling itself, through a tool you add to your agent.
+
+Start with one of seven ready-made characters, or combine eighteen heads and thirteen bodies into your own, in the colours of your brand. The avatar is drawn live with WebGL, so there are no image or video files to host. It works as a small picture beside a chat message or as a larger figure on the page.
+
+We made Figurehead at Ordnary for our own support chat. This is Bobby, the assistant you meet there:
 
 <img src=".github/assets/bobby.png" alt="Bobby's avatar: a round blue head with two bright, cheerful eyes" width="200">
 
