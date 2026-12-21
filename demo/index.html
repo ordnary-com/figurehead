@@ -1,9 +1,21 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Figurehead: a face for your assistant</title><meta name="description" content="A live demo of Figurehead, a React avatar that listens, thinks, speaks and looks at what it is talking about."><link rel="icon" href="icon.png">
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Figurehead: a face for your AI assistant</title>
+<meta name="description" content="A React component that gives your AI assistant an animated face. It listens, thinks, speaks and looks at what it is talking about.">
+<link rel="icon" href="icon.png"><link rel="canonical" href="https://figurehead.ordnary.com/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://figurehead.ordnary.com/">
+<meta property="og:title" content="Figurehead: a face for your AI assistant"><meta property="og:description" content="A React component that gives your AI assistant an animated face.">
+<meta property="og:image" content="https://figurehead.ordnary.com/bobby.png"><meta name="twitter:card" content="summary">
 <style>
-*{box-sizing:border-box}body{font:15px/1.5 "Google Sans Text",system-ui,sans-serif;color:#202124;max-width:1160px;margin:32px auto 64px;padding:0 20px}
-h1{font-size:28px;font-weight:500;margin:0}h2{font-size:20px;font-weight:500;margin:36px 0 12px}a{color:#0051fe}.b{padding:7px 14px;text-decoration:none}
+*{box-sizing:border-box}body{font:15px/1.5 "Google Sans Text",system-ui,sans-serif;color:#202124;max-width:1160px;margin:0 auto;padding:0 20px}
+h1{font-size:clamp(36px,5.5vw,60px);line-height:1.08;letter-spacing:-.02em;font-weight:500;margin:0;text-wrap:balance}h2{font-size:26px;font-weight:500;margin:0 0 4px}h3{font-size:17px;font-weight:500;margin:36px 0 12px}section{padding:64px 0;border-top:1px solid #e8eaed}section>p{color:#5f6368;margin:0 0 20px;max-width:620px}a{color:#0051fe}.b{padding:7px 14px;text-decoration:none}
 button{font:inherit;color:inherit;border:0;background:#f1f3f4;border-radius:99px;padding:7px 14px;cursor:pointer}button:hover{background:#e6e9ec}button:focus-visible{outline:2px solid #0051fe;outline-offset:2px}
-header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0}header a{color:inherit;text-decoration:none}header a:hover,footer a:hover{color:#0051fe}
+.brand{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:500}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:32px;padding:32px 0 72px}.hero p{font-size:18px;color:#5f6368;max-width:480px;margin:20px 0 28px}
+#bobby{width:100%;max-width:440px;aspect-ratio:1;display:block;margin:auto}
+.cta{padding:11px 20px;border-radius:99px;text-decoration:none;background:#f1f3f4;color:#202124}.cta.p{background:#202124;color:#fff}a:focus-visible{outline:2px solid #0051fe;outline-offset:2px;border-radius:99px}
+.top{display:flex;justify-content:space-between;align-items:start;gap:16px}.top p{color:#5f6368;margin:0 0 20px}
+pre{background:#f8f9fa;border-radius:20px;padding:24px;margin:0;overflow-x:auto;font:14px/1.7 ui-monospace,Menlo,monospace}pre i{color:#5f6368;font-style:normal}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;border-top:1px solid #e8eaed;padding:24px 0 40px;color:#5f6368}footer a{color:inherit;text-decoration:none}footer .row{gap:20px}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 #steps{margin:12px 0 0}#steps button{position:relative;overflow:hidden;flex:1 0 auto}#steps button[aria-current]{background:#dfe9ff;color:#0038b0}
 #steps i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#0051fe;transform-origin:left;transform:scaleX(0)}
@@ -13,14 +25,29 @@ header{display:flex;justify-content:space-between;align-items:center;gap:16px;ma
 .m{max-width:85%;padding:10px 14px;border-radius:18px;background:#fff;align-self:flex-start}.m.u{align-self:flex-end;background:#0051fe;color:#fff}.m.s{background:none;color:#5f6368;padding:0 4px}
 #go{align-self:flex-start;background:#202124;color:#fff}#go.look{box-shadow:0 0 0 4px #bcd0ff}[hidden]{display:none!important}
 #cast{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}#cast button{background:#f8f9fa;border-radius:16px;padding:8px 8px 12px}#cast button[aria-pressed=true]{background:#dfe9ff}#cast canvas{width:100%;aspect-ratio:1;display:block}
-@media(max-width:760px){.stage{grid-template-columns:1fr}#cast{grid-template-columns:repeat(2,1fr)}.panel{height:360px}#big{height:320px}}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding:8px 0 48px}#bobby{max-width:300px;grid-row:1}section{padding:48px 0}.stage{grid-template-columns:1fr}#cast{grid-template-columns:repeat(2,1fr)}.panel{height:360px}#big{height:320px}}
 </style>
-<header><h1>Figurehead</h1><div class="row"><a class="b" href="https://github.com/ordnary-com/figurehead">GitHub</a><button id="play"></button></div></header>
+<header><a class="brand" href="/"><img src="icon.png" alt="" width="28" height="28">Figurehead</a><a href="https://github.com/ordnary-com/figurehead">GitHub</a></header>
+<main>
+<div class="hero"><div><h1>Give your AI assistant a face</h1><p>Figurehead is a React component that shows what your assistant is doing and how it feels, instead of a row of loading dots.</p><div class="row"><a class="cta p" href="https://github.com/ordnary-com/figurehead">View on GitHub</a><a class="cta" href="#demo">See it move</a></div></div>
+<canvas id="bobby" role="img" aria-label="Bobby, a round blue avatar with two bright eyes that follow your pointer"></canvas></div>
+<section id="demo"><div class="top"><div><h2>It follows the conversation</h2><p>Tell it when the assistant listens, thinks, works or speaks. It can look at the part of the page it is talking about.</p></div><button id="play"></button></div>
 <div class="stage"><div class="panel"><canvas id="big"></canvas><div id="name"></div></div>
 <div class="panel" id="chat"><div class="m u" id="q"></div><div class="m s" id="st"></div><div class="m" id="a"></div><button id="go">Open DNS settings</button><div class="m u" id="q2">That worked, thank you!</div><div class="m" id="a2">Great! Enjoy your new domain.</div></div></div>
 <div class="row" id="steps"></div>
-<h2>Pick a character</h2><div id="cast"></div>
-<h2>Or pick a feeling</h2><div class="row" id="feelings"></div>
+<h3>Pick a character</h3><div id="cast"></div>
+<h3>Or pick a feeling</h3><div class="row" id="feelings"></div></section>
+<section><h2>A few calls from your app</h2><p>Your app says what is happening, and the avatar does the rest. A language model can also choose the feeling itself, through a tool you add to your agent.</p>
+<pre tabindex="0" aria-label="Code example"><code>const figurehead = createFigurehead({ figure: 'sprout' })
+
+figurehead.listen()                   <i>// someone is typing</i>
+figurehead.think()                    <i>// the question has been sent</i>
+figurehead.speak()                    <i>// the answer is coming in</i>
+figurehead.feel('warm', { hold: 2 })  <i>// a feeling, for two seconds</i>
+
+&lt;Figurehead figurehead={figurehead} framing="face" label="Bobby" /&gt;</code></pre></section>
+</main>
+<footer><span>Made by <a href="https://ordnary.com">Ordnary</a> for Bobby, the assistant in our support chat.</span><div class="row"><a href="https://github.com/ordnary-com/figurehead/blob/main/docs/REFERENCE.md">Reference</a><a href="https://discord.ordnary.com">Discord</a><a href="https://github.com/ordnary-com/figurehead/blob/main/LICENSE">MIT License</a></div></footer>
 <script type="module">
 import { createFigurehead } from "./core/state.js"; import { mount } from "./core/render.js"; import { FEELING_NAMES } from "./core/feelings.js";
 const $=id=>document.getElementById(id);
@@ -39,6 +66,8 @@ const STEPS=[
 ];
 const starts=[];let total=0;for(const s of STEPS){starts.push(total);total+=s[1]}
 
+// Bobby, as in the README. Only follows the pointer, and takes no part in the demo below.
+const bobby=mount($('bobby'),createFigurehead({figure:'sprout',restingMood:'delighted',colours:{feelings:{delighted:['#8fb0ff','#0051fe','#0b2b8f','#0a1440']}}}),{framing:'face'});
 const views=[];
 const add=(canvas,[head,body])=>{const store=createFigurehead({head,body,restingMood:'warm'});views.push({store,view:mount(canvas,store,{})});return store};
 const big=add($('big'),CAST[0]);
@@ -50,7 +79,7 @@ STEPS.forEach(([name],i)=>{const b=document.createElement('button');b.innerHTML=
 for(const f of FEELING_NAMES){const b=document.createElement('button');b.textContent=f[0].toUpperCase()+f.slice(1);b.onclick=()=>{setPlaying(false,true);for(const {store,view} of views){store.idle();store.feel(f);view.update({target:null})}};$('feelings').append(b)}
 
 let t=0,at=-1,fired=0,playing=true,last=performance.now();
-function setPlaying(on,moving=on){playing=on;$('play').textContent=on?'Pause':'Play';if(on)at=-1;for(const {view} of views)view.update({still:!moving})}
+function setPlaying(on,moving=on){playing=on;$('play').textContent=on?'Pause':'Play';if(on)at=-1;for(const {view} of views)view.update({still:!moving});bobby.update({framing:'face',still:!moving})}
 $('play').onclick=()=>setPlaying(!playing);
 
 function tick(now){
