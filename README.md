@@ -13,7 +13,7 @@ We made Figurehead at Ordnary for our own support chat. This is Bobby, the assis
 
 <img src=".github/assets/bobby.png" alt="Bobby's avatar: a round blue head with two bright, cheerful eyes" width="200">
 
-See it move in the [live demo](https://ordnary-com.github.io/figurehead/).
+See it move in the [live demo](https://figurehead.ordnary.com).
 
 ## Install
 
@@ -221,7 +221,7 @@ figurehead.character({ figure: 'lantern' }) // another figure, with the same fee
 | --- | --- |
 | [`src/core`](src/core) | The avatar itself: feelings, movement, characters and drawing. |
 | [`src/react`](src/react) | The React component and what the package exports. |
-| [`demo`](demo) | The live demo, published with GitHub Pages. |
+| [`demo`](demo) | The landing page with the live demo, on [figurehead.ordnary.com](https://figurehead.ordnary.com). |
 | [`scripts`](scripts) | The tests. |
 | [`docs`](docs) | The full reference and development. |
 

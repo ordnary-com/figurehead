@@ -10,13 +10,13 @@ npm run build         # builds the library into dist
 npm run test:package  # builds, then loads the package the way an app that installed it would
 ```
 
-## The demo
+## The landing page
 
-`npm run demo` builds the demo into `_site`. Serve that folder to see it:
+`npm run demo` builds the landing page, with the live demo, into `_site`. Serve that folder to see it:
 
 ```sh
 npm run demo
 python3 -m http.server -d _site
 ```
 
-Every push to `main` publishes it to [ordnary-com.github.io/figurehead](https://ordnary-com.github.io/figurehead/).
+`npm run deploy` builds it and publishes it to [figurehead.ordnary.com](https://figurehead.ordnary.com) with Wrangler. A push to `main` does not publish it.
