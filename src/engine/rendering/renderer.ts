@@ -71,7 +71,7 @@ function motionAt(wanted: Feeling, settleAt?: number | null) {
 export function mount(canvas: HTMLCanvasElement, figurehead: { readonly state: FigureheadState }, options: MountOptions = {}): Mounted {
   const gl = canvas.getContext("webgl", { antialias: false, premultipliedAlpha: true });
   if (!gl) throw new Error("figurehead: WebGL is not available");
-  const program = createProgram(gl);
+  let program = createProgram(gl);
   const made = madeOf(figurehead);
   const follows = made?.followPointer ?? true;
   // The feelings this figurehead shows: the designed ones, or those with its colours option applied.
@@ -423,10 +423,32 @@ export function mount(canvas: HTMLCanvasElement, figurehead: { readonly state: F
     // Capped, so a late first frame or a backgrounded tab cannot skip the easing.
     const dt = Math.min((now - (last || now)) / 1000, 0.1);
     last = now;
-    step(dt);
+    if (onScreen && !gl.isContextLost()) step(dt);
+    // A gesture asked for out of sight has passed by the time the figure is back.
+    else asked.length = 0;
     raf = requestAnimationFrame(frame);
   };
   raf = requestAnimationFrame(frame);
+
+  // Out of sight nothing is drawn. It counts as on screen until the browser says otherwise.
+  let onScreen = true;
+  const watcher = new IntersectionObserver((entries) => {
+    onScreen = entries[entries.length - 1].isIntersecting;
+  });
+  watcher.observe(canvas);
+
+  // The browser takes the context back when a page has too many, or when the graphics card resets.
+  const onLost = (event: Event) => {
+    // Without this the browser never gives it back.
+    event.preventDefault();
+  };
+  const onRestored = () => {
+    program = createProgram(gl);
+    uploadOutline();
+    gl.viewport(0, 0, canvas.width, canvas.height);
+  };
+  canvas.addEventListener("webglcontextlost", onLost);
+  canvas.addEventListener("webglcontextrestored", onRestored);
 
   return {
     update(next) {
@@ -434,6 +456,10 @@ export function mount(canvas: HTMLCanvasElement, figurehead: { readonly state: F
     },
     destroy() {
       cancelAnimationFrame(raf);
+      watcher.disconnect();
+      canvas.removeEventListener("webglcontextlost", onLost);
+      canvas.removeEventListener("webglcontextrestored", onRestored);
+      program.dispose();
       made?.live.asked.delete(onAsked);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onMove);

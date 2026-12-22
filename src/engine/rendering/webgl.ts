@@ -19,14 +19,19 @@ export type Program = {
   setList: (name: string, size: 2 | 3 | 4, values: number[]) => void;
   /** Uploads RGBA bytes as a smoothly read texture on `unit` and points a sampler at it. A later call writes over the same texture. */
   table: (name: string, unit: number, width: number, height: number, bytes: Uint8Array) => void;
+  /** Hands the shader, its buffer and its textures back to the browser. The canvas can be drawn on again with a new program. */
+  dispose: () => void;
 };
 
 /** Compiles the figure's shader and binds a full-screen triangle. */
 export function createProgram(gl: WebGLRenderingContext): Program {
   const program = gl.createProgram();
   if (!program) throw new Error("Could not create program");
-  gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, VERTEX));
-  gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, FRAGMENT));
+  for (const shader of [compile(gl, gl.VERTEX_SHADER, VERTEX), compile(gl, gl.FRAGMENT_SHADER, FRAGMENT)]) {
+    gl.attachShader(program, shader);
+    // It goes when the program does.
+    gl.deleteShader(shader);
+  }
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     throw new Error(gl.getProgramInfoLog(program) ?? "Program link failed");
@@ -74,6 +79,11 @@ export function createProgram(gl: WebGLRenderingContext): Program {
       if (size === 2) gl.uniform2fv(at, values);
       else if (size === 3) gl.uniform3fv(at, values);
       else gl.uniform4fv(at, values);
+    },
+    dispose() {
+      for (const texture of textures.values()) gl.deleteTexture(texture);
+      gl.deleteBuffer(buffer);
+      gl.deleteProgram(program);
     },
   };
 }

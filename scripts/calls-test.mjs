@@ -360,6 +360,36 @@ function played(script, seconds, seed = 7) {
   view.destroy();
 }
 
+// Out of sight nothing is drawn, a lost context comes back, and a removed view hands everything back.
+{
+  const { canvas, seen } = fakeCanvas();
+  const figurehead = createFigurehead({ figure: "visitor" });
+  const view = mount(canvas, figurehead);
+  let index = 0;
+  const drawn = () => {
+    const before = seen.draws;
+    nextFrame(1000 + (1000 * index++) / 60);
+    return seen.draws - before;
+  };
+  check("a figure draws before the browser has said whether it is on screen", drawn() === 1);
+  watching.get(canvas)([{ isIntersecting: false }]);
+  figurehead.speak();
+  figurehead.accent("hard-nod");
+  check("a figure out of sight is not drawn", drawn() === 0);
+  watching.get(canvas)([{ isIntersecting: true }]);
+  check("a figure back on screen is drawn again", drawn() === 1);
+  let kept = false;
+  seen.lost = true;
+  canvas.listeners.webglcontextlost({ preventDefault: () => (kept = true) });
+  check("a lost context is asked back and not drawn on", kept && drawn() === 0);
+  seen.lost = false;
+  const programs = seen.programs;
+  canvas.listeners.webglcontextrestored();
+  check("a restored context gets a new shader and draws", seen.programs === programs + 1 && drawn() === 1);
+  view.destroy();
+  check("a removed view deletes its shader, buffer and texture and stops listening", ["deleteProgram", "deleteBuffer", "deleteTexture"].every((call) => seen.deleted.includes(call)) && !watching.has(canvas) && Object.keys(canvas.listeners).length === 0);
+}
+
 // Switching framing updates a view in place, even at inline sizes.
 {
   const { canvas, seen } = fakeCanvas();
