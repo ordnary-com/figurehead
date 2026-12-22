@@ -1,16 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useSyncExternalStore, type CSSProperties } from "react";
-import { mount, type MountOptions, type Mounted } from "../core/render.ts";
+import type { MountOptions } from "../core/render.ts";
 import type { FigureheadState, FigureheadStore } from "../core/state.ts";
-
-const REDUCED = "(prefers-reduced-motion: reduce)";
-
-function watchMotion(onChange: () => void) {
-  const media = window.matchMedia(REDUCED);
-  media.addEventListener("change", onChange);
-  return () => media.removeEventListener("change", onChange);
-}
+import { mountFigurehead, type View } from "../core/view.ts";
 
 type Props = Pick<MountOptions, "target" | "framing" | "still"> & {
   figurehead: FigureheadStore;
@@ -23,26 +16,14 @@ type Props = Pick<MountOptions, "target" | "framing" | "still"> & {
 /** Shows a figurehead. The canvas fills its box and is clear where the figure is not. */
 export function Figurehead({ figurehead, target, framing, still, className, style, label = "A figure with two glowing eyes" }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const mounted = useRef<Mounted | null>(null);
-  const reduced = useSyncExternalStore(
-    watchMotion,
-    () => window.matchMedia(REDUCED).matches,
-    () => false,
-  );
-  // Reduced motion gets each state as a still.
-  const options: MountOptions = { target, framing, still: still || reduced };
+  const mounted = useRef<View | null>(null);
+  const options: MountOptions = { target, framing, still };
   const live = useRef(options);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    try {
-      mounted.current = mount(canvas, figurehead, live.current);
-    } catch (error) {
-      // No WebGL, or a shader that failed. The canvas stays clear.
-      console.error(error);
-      return;
-    }
+    mounted.current = mountFigurehead(canvas, figurehead, live.current);
     return () => {
       mounted.current?.destroy();
       mounted.current = null;
