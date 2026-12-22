@@ -44,7 +44,7 @@ Create the store once with `createFigurehead`. Call its methods from the events 
 
 On the server, `<Figurehead>` renders an empty canvas. Drawing starts in the browser once the component mounts. In the Next.js App Router, create the figurehead in a client component.
 
-[Feelings](#feelings) · [Activities](#activities) · [Gaze](#gaze) · [Framing](#framing) · [Characters](#characters) · [Listening](#listening) · [Speech](#speech) · [Agent tool](#using-figurehead-with-an-agent) · [API reference](#api-reference)
+[Feelings](#feelings) · [Activities](#activities) · [Gaze](#gaze) · [Framing](#framing) · [Characters](#characters) · [Listening](#listening) · [Waiting](#waiting) · [Speech](#speech) · [Agent tool](#using-figurehead-with-an-agent) · [API reference](#api-reference)
 
 ## Feelings
 
@@ -292,9 +292,32 @@ figurehead.listen()
 figurehead.accent('soft-nod')
 ```
 
-While listening, you can ask for `soft-nod`, `shake`, `tilt` or `glance`. Call `accent` when you want the gesture. Calling it without a name has no effect while listening.
+While listening, you can ask for `soft-nod`, `double-nod`, `shake`, `tilt` or `glance`. Call `accent` when you want the gesture. Calling it without a name has no effect while listening.
 
 Use `glance` for a quick sideways look. Use [`target`](#gaze) to look at a specific element.
+
+## Waiting
+
+While idle, the avatar can look around, greet the user or react to something on the page. Ask for a gesture by name:
+
+```ts
+figurehead.idle()
+figurehead.accent('look-around')
+```
+
+| Gesture | What it does | When to use it |
+|---|---|---|
+| `look-around` | Looks to one side, then the other | Now and then during a long wait |
+| `look-up`, `look-down` | Looks at something above or below | To point at a menu, a field or a button |
+| `double-take` | Looks, looks back, then stares | Something unexpected |
+| `double-nod` | Two nods | Yes, or got it |
+| `bow` | A bow | Hello, thank you or goodbye |
+| `wiggle` | A little dance | Good news |
+| `hop` | A small jump | Appearing on the page, or a success |
+| `sigh` | A deep breath out | A failure, or relief |
+| `doze` | Nods off and wakes with a start | A very long wait |
+
+`soft-nod`, `shake`, `tilt`, `glance` and `look-away` work while idle too. All of these also work during speech. Figurehead never plays one by itself, so your app decides when. A feeling with high arousal, such as `delighted`, makes them larger and faster. Pass `speed` and `size` to adjust that.
 
 ## Speech
 
@@ -317,7 +340,7 @@ figurehead.accent('hard-nod', { lead: 0.3 })
 
 When you call `voice`, the avatar moves with the volume of each word. If you never call it, the avatar moves to a rhythm of its own while speaking.
 
-While speaking, all [fifteen accents](#names) are available. Call `figurehead.accent()` to let Figurehead choose one. Changing activity cancels pending gestures. Accents only play once the figure has returned from the ball.
+While speaking, all [twenty-five accents](#names) are available. Call `figurehead.accent()` to let Figurehead choose one of the fifteen made for stressed words. Changing activity cancels pending gestures. Accents only play once the figure has returned from the ball.
 
 The settings and their ranges are listed under [Accent settings](#accent-settings).
 
@@ -354,7 +377,7 @@ Run the tool when its input is complete. The feeling applies immediately. Gestur
 
 ## What Figurehead handles
 
-- Figurehead draws the avatar and animates changes to its feeling and activity. It handles gaze and plays gestures while listening or speaking.
+- Figurehead draws the avatar and animates changes to its feeling and activity. It handles gaze and plays gestures while idle, listening or speaking.
 - A feeling can be given as three numbers, pleasure, arousal and dominance. Figurehead turns them into a look by blending the named feelings near that point.
 - For agents there is one tool, created by `expressTool`. A model calls it to set those three numbers, and it can ask for a gesture in the same call.
 
@@ -381,7 +404,7 @@ One test with a realtime voice model compared two settings of the model's thinki
 | `expressTool(figurehead)` | Creates the tool a language model calls to show a feeling |
 | `FEELING_NAMES` | The names of the eleven feelings, as an array |
 | `ACTIVITY_NAMES` | The names of the five activities, as an array |
-| `ACCENT_NAMES` | The names of the fifteen accents, as an array |
+| `ACCENT_NAMES` | The names of the twenty-five accents, as an array |
 | `FIGURE_NAMES` | The names of the seven figures, as an array |
 | `HEAD_NAMES` | The names of the eighteen heads, as an array |
 | `BODY_NAMES` | The names of the thirteen bodies, as an array |
@@ -433,7 +456,7 @@ One test with a realtime voice model compared two settings of the model's thinki
 | `figurehead.think()` | Sets the activity to `thinking` |
 | `figurehead.speak()` | Sets the activity to `speaking` |
 | `figurehead.work()` | Sets the activity to `working`. The ball appears once the work has lasted 0.6 seconds. |
-| `figurehead.accent(kind, settings)` | Plays a gesture. All fifteen are available during speech. [Listening](#listening) accepts four explicit gestures. See [Accent settings](#accent-settings). Throws for an unknown kind or an invalid setting. |
+| `figurehead.accent(kind, settings)` | Plays a gesture. All of them are available during speech. [Listening](#listening) and [waiting](#waiting) accept some of them by name. See [Accent settings](#accent-settings). Throws for an unknown kind or an invalid setting. |
 | `figurehead.voice(level)` | Sets the current volume of the voice, from 0 to 1. `null` returns the avatar to its own speaking rhythm. Any change of activity does the same. The level is not part of the state, and setting it does not call listeners. |
 | `figurehead.form(form)` | Switches the form to `'figure'` or `'ball'` manually |
 | `figurehead.character({ figure, head, body })` | Changes the character. Any part you leave out stays the same. The feeling stays the same too. Throws for an unknown name. |
@@ -533,7 +556,7 @@ The model sends these fields.
 | `arousal` | How alert or excited it is | -1 to 1 |
 | `dominance` | How in control it is | -1 to 1 |
 | `hold` | Seconds the feeling shows before the avatar returns to its resting mood. Without it, the feeling stays until the next call. | 0.3 to 60 |
-| `gesture` | One accent when the tool runs. Listening accepts `soft-nod`, `shake`, `tilt` or `glance`. Speaking accepts all fifteen. | A name in `ACCENT_NAMES` |
+| `gesture` | One accent when the tool runs. Listening accepts `soft-nod`, `double-nod`, `shake`, `tilt` or `glance`. Idle accepts the gestures under [Waiting](#waiting). Speaking accepts all of them. | A name in `ACCENT_NAMES` |
 
 The three numbers are required. A number outside its range is clamped to the nearest end.
 
@@ -543,7 +566,7 @@ The three numbers are required. A number outside its range is clamped to the nea
 |---|---|
 | `FEELING_NAMES` | `calm`, `warm`, `curious`, `unsure`, `delighted`, `startled`, `angry`, `deflated`, `docile`, `disdainful`, `neutral` |
 | `ACTIVITY_NAMES` | `idle`, `listening`, `thinking`, `speaking`, `working` |
-| `ACCENT_NAMES` | `up-nod`, `hard-nod`, `soft-nod`, `small-beat`, `eye-lead`, `body-lift`, `reverse`, `gap`, `hold`, `take`, `shake`, `tilt`, `look-away`, `glance`, `lean-in` |
+| `ACCENT_NAMES` | `up-nod`, `hard-nod`, `soft-nod`, `small-beat`, `eye-lead`, `body-lift`, `reverse`, `gap`, `hold`, `take`, `shake`, `tilt`, `look-away`, `glance`, `lean-in`, `look-around`, `look-up`, `look-down`, `double-take`, `double-nod`, `bow`, `wiggle`, `hop`, `sigh`, `doze` |
 | `FIGURE_NAMES` | `keeper`, `visitor`, `sprout`, `sentinel`, `lantern`, `flame`, `warden` |
 | `HEAD_NAMES` | `small`, `capsule`, `big`, `block`, `pebble`, `drop`, `dome`, `loaf`, `orb`, `egg`, `cube`, `tower`, `shield`, `gem`, `bell`, `cap`, `cup`, `bean` |
 | `BODY_NAMES` | `mountain`, `column`, `square`, `longneck`, `slight`, `shrug`, `taper`, `cloak`, `barrel`, `vase`, `peg`, `collar`, `boulder` |

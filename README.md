@@ -129,6 +129,7 @@ The component fills its parent element and has a transparent background. Visitor
 | [Framing](docs/REFERENCE.md#framing) | Head and shoulders, or a close crop of the face for small sizes. |
 | [Characters](docs/REFERENCE.md#characters) | Seven figures, or any of eighteen heads on any of thirteen bodies. |
 | [Colours](docs/REFERENCE.md#colours) | Turn or tint every colour, or choose the colours of each feeling. |
+| [Waiting](docs/REFERENCE.md#waiting) | Looks around, bows, hops, sighs or dozes off when your app asks for it. |
 | [Speech](docs/REFERENCE.md#speech) | Moves with the volume of a voice, with fifteen gestures for stressed words. |
 | [Agent tool](docs/REFERENCE.md#using-figurehead-with-an-agent) | A tool a language model can call to show a feeling. |
 
@@ -255,7 +256,7 @@ figurehead.speak()                          // the answer is coming in
 figurehead.idle()                           // the answer is finished
 
 figurehead.feel('warm', { hold: 2 })        // back to the resting mood after two seconds
-figurehead.accent('soft-nod')               // a nod, while listening or speaking
+figurehead.accent('soft-nod')               // a nod, while idle, listening or speaking
 figurehead.character({ figure: 'lantern' }) // another figure, with the same feeling
 ```
 
