@@ -1,9 +1,11 @@
 {
   "name": "@ordnary/figurehead",
   "version": "0.2.0",
-  "description": "A face for your agent. A React avatar with live expressions, gestures and gaze.",
+  "description": "A face for your agent. An avatar for React, Next.js, Angular and Vue with live expressions, gestures and gaze.",
   "keywords": [
     "react",
+    "nextjs",
+    "angular",
     "vue",
     "avatar",
     "ai",
@@ -24,6 +26,10 @@
       "types": "./dist/react/index.d.ts",
       "default": "./dist/react/index.js"
     },
+    "./angular": {
+      "types": "./dist/angular/index.d.ts",
+      "default": "./dist/angular/index.js"
+    },
     "./vue": {
       "types": "./dist/vue/index.d.ts",
       "default": "./dist/vue/index.js"
@@ -38,7 +44,7 @@
   ],
   "sideEffects": false,
   "scripts": {
-    "build": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json",
+    "build": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json && ngc -p tsconfig.angular.json",
     "prepack": "npm run build",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/accents-test.mjs && node scripts/feel-test.mjs && node scripts/calls-test.mjs",
@@ -47,10 +53,14 @@
     "deploy": "npm run demo && npx wrangler deploy"
   },
   "peerDependencies": {
+    "@angular/core": ">=20.0.0",
     "react": "^18.0.0 || ^19.0.0",
     "vue": "^3.3.0"
   },
   "peerDependenciesMeta": {
+    "@angular/core": {
+      "optional": true
+    },
     "react": {
       "optional": true
     },
@@ -59,9 +69,13 @@
     }
   },
   "devDependencies": {
+    "@angular/compiler": "^20.3.36",
+    "@angular/compiler-cli": "^20.3.36",
+    "@angular/core": "^20.3.36",
     "@types/react": "^19",
     "react": "19.1.0",
     "react-dom": "19.1.0",
+    "rxjs": "^7.8.2",
     "typescript": "^5",
     "vue": "^3.5.48"
   },

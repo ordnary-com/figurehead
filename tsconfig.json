@@ -10,6 +10,7 @@
     "allowImportingTsExtensions": true,
     "isolatedModules": true,
     "jsx": "react-jsx",
+    "experimentalDecorators": true,
     "paths": {
       "@ordnary/figurehead": ["./src/react/index.ts"]
     }
