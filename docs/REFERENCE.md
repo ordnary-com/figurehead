@@ -46,10 +46,13 @@ On the server, `<Figurehead>` renders an empty canvas. Drawing starts in the bro
 
 ## Feelings
 
-Figurehead has eleven feelings. The picture shows each one on the `visitor` figure.
+Figurehead has eleven feelings. The picture shows each one on the `visitor` figure. The pictures on this page use [custom colours](#colours). The [live demo](https://figurehead.ordnary.com) shows the colours Figurehead comes with.
 
 <p align="center">
-  <img src="../.github/readme/feelings.webp" width="880" alt="The visitor figure showing each of the eleven feelings, with the name of the feeling under each one">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="../.github/readme/feelings-still.webp">
+    <img src="../.github/readme/feelings.webp" width="880" alt="The visitor figure in all eleven feelings: calm, warm, curious, unsure, delighted, startled, angry, deflated, docile, disdainful and neutral">
+  </picture>
 </p>
 
 Their names are `calm`, `warm`, `curious`, `unsure`, `delighted`, `startled`, `angry`, `deflated`, `docile`, `disdainful` and `neutral`.
@@ -96,11 +99,12 @@ Each method sets one activity. In `figurehead.state` and in presets, the five ac
 
 While the activity is `working`, the avatar gathers into a ball. This happens once the work has lasted 0.6 seconds. Work that ends sooner never shows the ball. Pass `ballWhileWorking: false` to keep the avatar in its usual form. You can also switch forms yourself with `figurehead.form('ball')` and `figurehead.form('figure')`.
 
-<table>
-  <tr>
-    <td align="center"><img src="../.github/readme/ball.webp" width="140" alt="The ball"><br><code>ball</code></td>
-  </tr>
-</table>
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="../.github/readme/activities-still.webp">
+    <img src="../.github/readme/activities.webp" width="880" alt="One character idle, listening, thinking and speaking, and gathered into a ball while working">
+  </picture>
+</p>
 
 ## Gaze
 
@@ -140,7 +144,10 @@ Upgrading from 0.1.x? Rename the `pose` prop to `target`. Your coordinates stay 
 The picture shows nine values of `x` from -1 to 1. `y` is 0 in each.
 
 <p align="center">
-  <img src="../.github/readme/turns.webp" width="880" alt="The visitor figure with its head turned in nine steps from the viewer's left to the viewer's right, each labelled with its x value">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="../.github/readme/turns-still.webp">
+    <img src="../.github/readme/turns.webp" width="880" alt="The visitor figure with its head turned in nine steps from the viewer's left to the viewer's right, each labelled with its x value">
+  </picture>
 </p>
 
 ## Framing
@@ -152,28 +159,32 @@ Use `framing="face"` for an avatar beside a message. The default is `"bust"` at 
 ```
 
 <p align="center">
-  <img src="../.github/readme/framing.webp" width="768" alt="Lantern, Visitor and Sentinel. Each pair shows the default bust on the left and face framing on the right.">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="../.github/readme/framing-still.webp">
+    <img src="../.github/readme/framing.webp" width="880" alt="Three characters, each shown as a bust and as a close crop of the face">
+  </picture>
 </p>
 
 ## Characters
 
 A character is a head on a body. Figurehead comes with seven named characters, called figures.
 
-Each picture below is labelled with the figure's name, then its head and its body. Every picture in this section shows the `calm` feeling.
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="../.github/readme/figures-still.webp">
+    <img src="../.github/readme/figures.webp" width="880" alt="The seven figures: keeper, visitor, sprout, sentinel, lantern, flame and warden">
+  </picture>
+</p>
 
-<table>
-  <tr>
-    <td align="center"><img src="../.github/readme/figures/keeper.webp" width="150" alt="The keeper figure"><br><code>keeper</code><br><code>small</code> on <code>mountain</code></td>
-    <td align="center"><img src="../.github/readme/figures/visitor.webp" width="150" alt="The visitor figure"><br><code>visitor</code><br><code>capsule</code> on <code>slight</code></td>
-    <td align="center"><img src="../.github/readme/figures/sprout.webp" width="150" alt="The sprout figure"><br><code>sprout</code><br><code>big</code> on <code>slight</code></td>
-    <td align="center"><img src="../.github/readme/figures/sentinel.webp" width="150" alt="The sentinel figure"><br><code>sentinel</code><br><code>block</code> on <code>square</code></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="../.github/readme/figures/lantern.webp" width="150" alt="The lantern figure"><br><code>lantern</code><br><code>pebble</code> on <code>column</code></td>
-    <td align="center"><img src="../.github/readme/figures/flame.webp" width="150" alt="The flame figure"><br><code>flame</code><br><code>drop</code> on <code>taper</code></td>
-    <td align="center"><img src="../.github/readme/figures/warden.webp" width="150" alt="The warden figure"><br><code>warden</code><br><code>dome</code> on <code>square</code></td>
-  </tr>
-</table>
+| Figure | Head | Body |
+| --- | --- | --- |
+| `keeper` | `small` | `mountain` |
+| `visitor` | `capsule` | `slight` |
+| `sprout` | `big` | `slight` |
+| `sentinel` | `block` | `square` |
+| `lantern` | `pebble` | `column` |
+| `flame` | `drop` | `taper` |
+| `warden` | `dome` | `square` |
 
 ```ts
 createFigurehead({ figure: 'flame' })
@@ -186,69 +197,35 @@ figurehead.character({ head: 'dome' })
 
 `createFigurehead` needs a `figure`, or a `head` and a `body`. If you pass a `figure` with a `head` or a `body`, that part replaces the figure's own. `figurehead.character` changes the character later and keeps any part you leave out.
 
-There are eighteen heads. The pictures show each one on the `slight` body.
+There are eighteen heads. The picture shows each one on the `slight` body.
 
-<table>
-  <tr>
-    <td align="center"><img src="../.github/readme/heads/small.webp" width="150" alt="The small head"><br><code>small</code></td>
-    <td align="center"><img src="../.github/readme/heads/capsule.webp" width="150" alt="The capsule head"><br><code>capsule</code></td>
-    <td align="center"><img src="../.github/readme/heads/big.webp" width="150" alt="The big head"><br><code>big</code></td>
-    <td align="center"><img src="../.github/readme/heads/block.webp" width="150" alt="The block head"><br><code>block</code></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="../.github/readme/heads/pebble.webp" width="150" alt="The pebble head"><br><code>pebble</code></td>
-    <td align="center"><img src="../.github/readme/heads/drop.webp" width="150" alt="The drop head"><br><code>drop</code></td>
-    <td align="center"><img src="../.github/readme/heads/dome.webp" width="150" alt="The dome head"><br><code>dome</code></td>
-    <td align="center"><img src="../.github/readme/heads/loaf.webp" width="150" alt="The loaf head"><br><code>loaf</code></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="../.github/readme/heads/orb.webp" width="150" alt="The orb head"><br><code>orb</code></td>
-    <td align="center"><img src="../.github/readme/heads/egg.webp" width="150" alt="The egg head"><br><code>egg</code></td>
-    <td align="center"><img src="../.github/readme/heads/cube.webp" width="150" alt="The cube head"><br><code>cube</code></td>
-    <td align="center"><img src="../.github/readme/heads/tower.webp" width="150" alt="The tower head"><br><code>tower</code></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="../.github/readme/heads/shield.webp" width="150" alt="The shield head"><br><code>shield</code></td>
-    <td align="center"><img src="../.github/readme/heads/gem.webp" width="150" alt="The gem head"><br><code>gem</code></td>
-    <td align="center"><img src="../.github/readme/heads/bell.webp" width="150" alt="The bell head"><br><code>bell</code></td>
-    <td align="center"><img src="../.github/readme/heads/cap.webp" width="150" alt="The cap head"><br><code>cap</code></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="../.github/readme/heads/cup.webp" width="150" alt="The cup head"><br><code>cup</code></td>
-    <td align="center"><img src="../.github/readme/heads/bean.webp" width="150" alt="The bean head"><br><code>bean</code></td>
-  </tr>
-</table>
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="../.github/readme/heads-still.webp">
+    <img src="../.github/readme/heads.webp" width="880" alt="The eighteen heads: small, capsule, big, block, pebble, drop, dome, loaf, orb, egg, cube, tower, shield, gem, bell, cap, cup and bean">
+  </picture>
+</p>
 
-There are thirteen bodies. The pictures show each one with the `capsule` head.
+Their names are `small`, `capsule`, `big`, `block`, `pebble`, `drop`, `dome`, `loaf`, `orb`, `egg`, `cube`, `tower`, `shield`, `gem`, `bell`, `cap`, `cup` and `bean`.
 
-<table>
-  <tr>
-    <td align="center"><img src="../.github/readme/bodies/mountain.webp" width="150" alt="The mountain body"><br><code>mountain</code></td>
-    <td align="center"><img src="../.github/readme/bodies/column.webp" width="150" alt="The column body"><br><code>column</code></td>
-    <td align="center"><img src="../.github/readme/bodies/square.webp" width="150" alt="The square body"><br><code>square</code></td>
-    <td align="center"><img src="../.github/readme/bodies/longneck.webp" width="150" alt="The longneck body"><br><code>longneck</code></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="../.github/readme/bodies/slight.webp" width="150" alt="The slight body"><br><code>slight</code></td>
-    <td align="center"><img src="../.github/readme/bodies/shrug.webp" width="150" alt="The shrug body"><br><code>shrug</code></td>
-    <td align="center"><img src="../.github/readme/bodies/taper.webp" width="150" alt="The taper body"><br><code>taper</code></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="../.github/readme/bodies/cloak.webp" width="150" alt="The cloak body"><br><code>cloak</code></td>
-    <td align="center"><img src="../.github/readme/bodies/barrel.webp" width="150" alt="The barrel body"><br><code>barrel</code></td>
-    <td align="center"><img src="../.github/readme/bodies/vase.webp" width="150" alt="The vase body"><br><code>vase</code></td>
-    <td align="center"><img src="../.github/readme/bodies/peg.webp" width="150" alt="The peg body"><br><code>peg</code></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="../.github/readme/bodies/collar.webp" width="150" alt="The collar body"><br><code>collar</code></td>
-    <td align="center"><img src="../.github/readme/bodies/boulder.webp" width="150" alt="The boulder body"><br><code>boulder</code></td>
-  </tr>
-</table>
+There are thirteen bodies. The picture shows each one with the `capsule` head.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="../.github/readme/bodies-still.webp">
+    <img src="../.github/readme/bodies.webp" width="880" alt="The thirteen bodies: mountain, column, square, longneck, slight, shrug, taper, cloak, barrel, vase, peg, collar and boulder">
+  </picture>
+</p>
+
+Their names are `mountain`, `column`, `square`, `longneck`, `slight`, `shrug`, `taper`, `cloak`, `barrel`, `vase`, `peg`, `collar` and `boulder`.
 
 Any head can be combined with any body. That makes 234 characters. The grid shows all of them. The bodies run across the top and the heads down the side.
 
 <p align="center">
-  <img src="../.github/readme/cast.webp" width="880" alt="A grid of all 234 characters, with the thirteen bodies across the top and the eighteen heads down the side">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="../.github/readme/cast-still.webp">
+    <img src="../.github/readme/cast.webp" width="880" alt="A grid of all 234 characters, with the thirteen bodies across the top and the eighteen heads down the side">
+  </picture>
 </p>
 
 ## Colours
