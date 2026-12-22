@@ -489,7 +489,7 @@ When the user's system asks for reduced motion, the component renders still fram
 | `@ordnary/figurehead` | `<Figurehead>` | React 18 and 19, Next.js |
 | `@ordnary/figurehead/angular` | `<ordnary-figurehead>`, exported as `Figurehead` | Angular 20 and later |
 | `@ordnary/figurehead/vue` | `<Figurehead>` | Vue 3.3 and later |
-| `@ordnary/figurehead/core` | None. Use `mountFigurehead`. | No framework |
+| `@ordnary/figurehead/engine` | None. Use `mountFigurehead`. | No framework |
 
 The Angular and Vue components take `figurehead`, `target`, `framing`, `still` and `label`, as in [Props](#props). Set `class` and `style` on the component itself. `target` also takes a DOM element. In Angular, pass a template variable such as `#button`, or the `nativeElement` of an `ElementRef`. In Vue, pass the value of a template ref.
 
@@ -500,7 +500,7 @@ These three entry points export everything `@ordnary/figurehead` does, except `u
 ```svelte
 <script>
   import { onMount } from 'svelte'
-  import { createFigurehead, mountFigurehead } from '@ordnary/figurehead/core'
+  import { createFigurehead, mountFigurehead } from '@ordnary/figurehead/engine'
 
   const figurehead = createFigurehead({ figure: 'visitor' })
   let canvas

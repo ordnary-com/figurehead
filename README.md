@@ -35,7 +35,7 @@ Figurehead needs a browser with WebGL, and one of these:
 | [React](#react-and-nextjs) and [Next.js](#react-and-nextjs) | React 18 or 19 | `@ordnary/figurehead` |
 | [Angular](#angular) | 20 or later | `@ordnary/figurehead/angular` |
 | [Vue](#vue) | 3.3 or later | `@ordnary/figurehead/vue` |
-| [Anything else](#without-a-framework) | | `@ordnary/figurehead/core` |
+| [Anything else](#without-a-framework) | | `@ordnary/figurehead/engine` |
 
 ## Quick start
 
@@ -107,7 +107,7 @@ const figurehead = createFigurehead({ figure: 'sprout', restingMood: 'delighted'
 ### Without a framework
 
 ```ts
-import { createFigurehead, mountFigurehead } from '@ordnary/figurehead/core'
+import { createFigurehead, mountFigurehead } from '@ordnary/figurehead/engine'
 
 const figurehead = createFigurehead({ figure: 'sprout', restingMood: 'delighted' })
 const view = mountFigurehead(document.querySelector('canvas')!, figurehead, { framing: 'face' })
@@ -263,7 +263,7 @@ figurehead.character({ figure: 'lantern' }) // another figure, with the same fee
 
 | Directory | Contents |
 | --- | --- |
-| [`src/core`](src/core) | The avatar itself: feelings, movement, characters and drawing. |
+| [`src/engine`](src/engine) | The avatar itself: feelings, movement, characters and drawing. |
 | [`src/react`](src/react), [`src/angular`](src/angular), [`src/vue`](src/vue) | The component for each framework. |
 | [`demo`](demo) | The landing page with the live demo, on [figurehead.ordnary.com](https://figurehead.ordnary.com). |
 | [`scripts`](scripts) | The tests. |

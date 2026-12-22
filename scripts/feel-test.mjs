@@ -1,8 +1,9 @@
 // Runs a change of feeling in Node and prints how it is eased: how far each kind of number has got at a few moments,
 // how far the shapes run past, and that everything arrives.
 // Usage: node scripts/feel-test.mjs
-const dir = new URL("../src/core/", import.meta.url);
-const { FEELINGS, copyFeeling, feelEased, EASED } = await import(new URL("feelings.ts", dir));
+const dir = new URL("../src/engine/", import.meta.url);
+const { copyFeeling, feelEased, EASED } = await import(new URL("feelings/easing.ts", dir));
+const { FEELINGS } = await import(new URL("feelings/presets.ts", dir));
 const feelingFor = (name) => FEELINGS[name];
 
 let failed = 0;

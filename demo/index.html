@@ -49,7 +49,7 @@ figurehead.feel('warm', { hold: 2 })  <i>// a feeling, for two seconds</i>
 </main>
 <footer><span>Made by <a href="https://ordnary.com">Ordnary</a> for Bobby, the assistant in our support chat.</span><div class="row"><a href="https://github.com/ordnary-com/figurehead/blob/main/docs/REFERENCE.md">Reference</a><a href="https://discord.ordnary.com">Discord</a><a href="https://github.com/ordnary-com/figurehead/blob/main/LICENSE">MIT License</a></div></footer>
 <script type="module">
-import { createFigurehead } from "./core/state.js"; import { mount } from "./core/render.js"; import { FEELING_NAMES } from "./core/feelings.js";
+import { createFigurehead } from "./engine/state/store.js"; import { mount } from "./engine/rendering/renderer.js"; import { FEELING_NAMES } from "./engine/feelings/presets.js";
 const $=id=>document.getElementById(id);
 const CAST=[['orb','barrel'],['egg','cloak'],['cube','peg'],['tower','collar'],['shield','boulder'],['gem','peg'],['bell','cloak'],['cap','vase'],['cup','barrel'],['bean','collar']];
 const Q='How do I connect my own domain?', A='That only takes a minute. Add a few DNS records to your domain and I will check them for you. You can start here.';

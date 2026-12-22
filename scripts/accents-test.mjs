@@ -1,13 +1,15 @@
 // Runs the accents in Node and prints what they give as numbers: each nod's phases, where each main beat lands,
 // the size and speed under each feeling, and that every number ends at rest.
 // Usage: node scripts/accents-test.mjs
-const dir = new URL("../src/core/", import.meta.url);
-const { ACCENT, ACCENTS, ACCENT_FULL, ACCENT_NAMES, FOLLOW, accentBlink, accentFeel, accentLayers, accentLead, accentPrepare, accentTravel, accentWindUp, accented, accenting, askAccent, babble, dueAccents, fireAccent, newAccents, newLayers, voicing } = await import(new URL("accents.ts", dir));
-const { drawnFlow, drawnFront, speakingStep, waveShape } = await import(new URL("follow-through.ts", dir));
-const { layered } = await import(new URL("activities.ts", dir));
-const { newMelt } = await import(new URL("melt.ts", dir));
-const { PAD_POINTS } = await import(new URL("pad.ts", dir));
-const { FEELINGS: LOOKS, copyFeeling } = await import(new URL("feelings.ts", dir));
+const dir = new URL("../src/engine/", import.meta.url);
+const { ACCENT, ACCENTS, ACCENT_FULL, ACCENT_NAMES, FOLLOW } = await import(new URL("motion/accent-library.ts", dir));
+const { accentBlink, accentFeel, accentLayers, accentLead, accentPrepare, accentTravel, accentWindUp, accented, accenting, askAccent, babble, dueAccents, fireAccent, newAccents, newLayers, voicing } = await import(new URL("motion/accents.ts", dir));
+const { drawnFlow, drawnFront, speakingStep, waveShape } = await import(new URL("motion/follow-through.ts", dir));
+const { layered } = await import(new URL("state/activities.ts", dir));
+const { newMelt } = await import(new URL("motion/ball.ts", dir));
+const { PAD_POINTS } = await import(new URL("feelings/affect-space.ts", dir));
+const { copyFeeling } = await import(new URL("feelings/easing.ts", dir));
+const { FEELINGS: LOOKS } = await import(new URL("feelings/presets.ts", dir));
 const feelingFor = (name) => LOOKS[name];
 
 let failed = 0;

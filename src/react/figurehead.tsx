@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useSyncExternalStore, type CSSProperties } from "react";
-import type { MountOptions } from "../core/render.ts";
-import type { FigureheadState, FigureheadStore } from "../core/state.ts";
-import { mountFigurehead, type View } from "../core/view.ts";
+import type { MountOptions } from "../engine/rendering/renderer.ts";
+import type { FigureheadState, FigureheadStore } from "../engine/state/types.ts";
+import { mountFigurehead, type View } from "../engine/mount.ts";
 
 type Props = Pick<MountOptions, "target" | "framing" | "still"> & {
   figurehead: FigureheadStore;

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, afterRenderEffect, input, viewChild } from "@angular/core";
-import type { FigureheadStore } from "../core/state.ts";
-import { mountFigurehead, type View, type ViewOptions } from "../core/view.ts";
+import type { FigureheadStore } from "../engine/state/types.ts";
+import { mountFigurehead, type View, type ViewOptions } from "../engine/mount.ts";
 
 /** Shows a figurehead. The canvas fills its box and is clear where the figure is not. */
 @Component({

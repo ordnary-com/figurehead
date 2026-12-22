@@ -1,15 +1,16 @@
 // Runs the figurehead's calls and the render loop in Node, with a stand-in for WebGL that records what the shader is told.
 // Checks accent(), voice(), feel()'s `over`, the tool's gesture, the resting mood left out, and what each does on the canvas.
 // Usage: node scripts/calls-test.mjs
-const dir = new URL("../src/core/", import.meta.url);
-const { createFigurehead, madeOf } = await import(new URL("state.ts", dir));
-const { mount } = await import(new URL("render.ts", dir));
-const { expressTool } = await import(new URL("express.ts", dir));
-const { ACCENT_NAMES, ACCENTS, ACCENT } = await import(new URL("accents.ts", dir));
-const { PAD_POINTS } = await import(new URL("pad.ts", dir));
-const { FEELING_NAMES, EASED } = await import(new URL("feelings.ts", dir));
-const { HEAD_NAMES } = await import(new URL("parts/heads.ts", dir));
-const { FIGURES, PAIRS } = await import(new URL("parts/figure.ts", dir));
+const dir = new URL("../src/engine/", import.meta.url);
+const { createFigurehead, madeOf } = await import(new URL("state/store.ts", dir));
+const { mount } = await import(new URL("rendering/renderer.ts", dir));
+const { expressTool } = await import(new URL("agent/express-tool.ts", dir));
+const { ACCENT_NAMES, ACCENTS, ACCENT } = await import(new URL("motion/accent-library.ts", dir));
+const { PAD_POINTS } = await import(new URL("feelings/affect-space.ts", dir));
+const { EASED } = await import(new URL("feelings/easing.ts", dir));
+const { FEELING_NAMES } = await import(new URL("feelings/presets.ts", dir));
+const { HEAD_NAMES } = await import(new URL("character/heads.ts", dir));
+const { FIGURES, PAIRS } = await import(new URL("character/figures.ts", dir));
 
 let failed = 0;
 const check = (what, ok, detail = "") => {
@@ -37,6 +38,20 @@ globalThis.requestAnimationFrame = (callback) => {
 globalThis.cancelAnimationFrame = () => {
   nextFrame = null;
 };
+/** Who watches whether each canvas is on screen. */
+const watching = new Map();
+globalThis.IntersectionObserver = class {
+  constructor(told) {
+    this.told = told;
+  }
+  observe(canvas) {
+    this.canvas = canvas;
+    watching.set(canvas, this.told);
+  }
+  disconnect() {
+    watching.delete(this.canvas);
+  }
+};
 /** A source of chances that repeats. */
 const seeded = (seed) => () => {
   seed = (seed * 1664525 + 1013904223) % 4294967296;
@@ -46,7 +61,7 @@ const seeded = (seed) => () => {
 /** A canvas whose WebGL takes every call and keeps the last value of every uniform, and how many frames were drawn. */
 function fakeCanvas() {
   const uniforms = {};
-  const seen = { uniforms, draws: 0 };
+  const seen = { uniforms, draws: 0, programs: 0, lost: false, deleted: [] };
   const set = (name, ...values) => {
     uniforms[name] = values.flat().map(Number);
   };
@@ -55,7 +70,14 @@ function fakeCanvas() {
       getShaderParameter: () => true,
       getProgramParameter: () => true,
       createShader: () => ({}),
-      createProgram: () => ({}),
+      createProgram: () => {
+        seen.programs++;
+        return {};
+      },
+      isContextLost: () => seen.lost,
+      deleteProgram: () => seen.deleted.push("deleteProgram"),
+      deleteBuffer: () => seen.deleted.push("deleteBuffer"),
+      deleteTexture: () => seen.deleted.push("deleteTexture"),
       createBuffer: () => ({}),
       createTexture: () => ({}),
       getAttribLocation: () => 0,
@@ -74,7 +96,17 @@ function fakeCanvas() {
     },
     { get: (target, key) => target[key] ?? (typeof key === "string" && /^[A-Z_0-9]+$/.test(key) ? 0 : () => {}) },
   );
-  return { canvas: { getContext: () => gl, clientWidth: 800, clientHeight: 880, width: 0, height: 0, getBoundingClientRect: () => ({ left: 0, top: 0 }) }, seen };
+  const listeners = {};
+  const events = {
+    listeners,
+    addEventListener: (type, listener) => {
+      listeners[type] = listener;
+    },
+    removeEventListener: (type) => {
+      delete listeners[type];
+    },
+  };
+  return { canvas: { ...events, getContext: () => gl, clientWidth: 800, clientHeight: 880, width: 0, height: 0, getBoundingClientRect: () => ({ left: 0, top: 0 }) }, seen };
 }
 
 // The resting mood left out, and the eleven feelings.
@@ -82,7 +114,7 @@ function fakeCanvas() {
   const figurehead = createFigurehead({ figure: "visitor" });
   check("createFigurehead with no restingMood rests in neutral", JSON.stringify(figurehead.state.restingMood) === JSON.stringify(PAD_POINTS.neutral));
   check("eleven feelings, each with a point", FEELING_NAMES.length === 11 && FEELING_NAMES.every((name) => PAD_POINTS[name]), FEELING_NAMES.join(", "));
-  const { sharesAt } = await import(new URL("pad.ts", dir));
+  const { sharesAt } = await import(new URL("feelings/affect-space.ts", dir));
   const quiet = sharesAt({ pleasure: 0.6, arousal: -0.6, dominance: 0.2 });
   const corner = sharesAt({ pleasure: 1, arousal: -1, dominance: 1 });
   check("numbers that are pleasant and quiet land on calm, and so does calm's old corner", quiet.calm > 0.6 && corner.calm > 0.8 && sharesAt(PAD_POINTS.warm).warm === 1, `${Math.round(quiet.calm * 100)}% and ${Math.round(corner.calm * 100)}%`);
