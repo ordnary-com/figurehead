@@ -5,6 +5,8 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
+import { createSSRApp } from "vue";
+import { renderToString as renderVue } from "vue/server-renderer";
 
 let failed = 0;
 const check = (what, ok, detail = "") => {
@@ -31,12 +33,27 @@ const html = renderToString(createElement(figurehead.Figurehead, { figurehead: s
 check("the component renders on a server", html.startsWith("<canvas") && html.includes('role="img"'), html.slice(0, 60));
 check("view settings stay off the canvas attributes", !html.includes("framing=") && !html.includes("target="));
 
+// The other entry points give the same store and names, each with its own component.
+const shared = [...wanted.filter((name) => name !== "Figurehead" && name !== "useFigurehead"), "mountFigurehead"];
+await import("@angular/compiler"); // An Angular app's build does this step. Node has no such build.
+for (const [entry, names] of [["core", shared], ["vue", [...shared, "Figurehead"]], ["angular", [...shared, "Figurehead"]]]) {
+  const found = Object.keys(await import(`@ordnary/figurehead/${entry}`));
+  check(`the ${entry} entry point exports its names and no others`, found.length === names.length && names.every((name) => found.includes(name)), found.join(", "));
+}
+const { Figurehead: VueFigurehead } = await import("@ordnary/figurehead/vue");
+const vueHtml = await renderVue(createSSRApp(VueFigurehead, { figurehead: store, framing: "face" }));
+check("the Vue component renders on a server", vueHtml.startsWith("<canvas") && vueHtml.includes('role="img"'), vueHtml.slice(0, 60));
+const { Figurehead: AngularFigurehead } = await import("@ordnary/figurehead/angular");
+check("the Angular component is compiled", AngularFigurehead.ɵcmp?.selectors[0][0] === "ordnary-figurehead");
+const coreFiles = readFileSync(new URL("../dist/core/index.js", import.meta.url), "utf8") + readFileSync(new URL("../dist/core/view.js", import.meta.url), "utf8");
+check("the core entry point needs no framework", !/from "(react|vue|@angular)/.test(coreFiles));
+
 // What `npm pack` would put in the tarball.
 const [pack] = JSON.parse(execFileSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts"], { cwd: new URL("..", import.meta.url), encoding: "utf8" }));
 const paths = pack.files.map((file) => file.path);
-const stray = paths.filter((path) => !/^dist\/(core|react)\/.+\.(js|d\.ts)$/.test(path) && !["package.json", "LICENSE", "README.md"].includes(path));
+const stray = paths.filter((path) => !/^dist\/(angular|core|react|vue)\/.+\.(js|d\.ts)$/.test(path) && !["package.json", "LICENSE", "README.md"].includes(path));
 check("the package holds the build, the readme and the package file", stray.length === 0, stray.length ? `also ${stray.join(", ")}` : `${paths.length} files, ${Math.round(pack.unpackedSize / 1024)} kB unpacked`);
-check("the package holds the entry point and its types", paths.includes("dist/react/index.js") && paths.includes("dist/react/index.d.ts"));
+check("the package holds the entry points and their types", ["react", "angular", "vue", "core"].every((entry) => paths.includes(`dist/${entry}/index.js`) && paths.includes(`dist/${entry}/index.d.ts`)));
 check("the package includes the licence and README", paths.includes("LICENSE") && paths.includes("README.md"));
 
 // Badges come from the web. Every other image is a file in this repository.
