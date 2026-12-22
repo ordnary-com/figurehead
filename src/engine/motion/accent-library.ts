@@ -1,16 +1,23 @@
-// The accents: small movements while speaking or listening. Each accent lists
+// The accents: small movements while speaking, listening or idle. Each accent lists
 // the moments when a number gets a new place to go to. Every number is an
 // offset from the figure as it stands and rests at 0. Each kind names its
 // source in `why`. accents.ts plays them.
 import type { Activity } from "../state/activities.ts";
 
-export const ACCENT_NAMES = ["up-nod", "hard-nod", "soft-nod", "small-beat", "eye-lead", "body-lift", "reverse", "gap", "hold", "take", "shake", "tilt", "look-away", "glance", "lean-in"] as const;
+export const ACCENT_NAMES = ["up-nod", "hard-nod", "soft-nod", "small-beat", "eye-lead", "body-lift", "reverse", "gap", "hold", "take", "shake", "tilt", "look-away", "glance", "lean-in", "look-around", "look-up", "look-down", "double-take", "double-nod", "bow", "wiggle", "hop", "sigh", "doze"] as const;
 export type AccentName = (typeof ACCENT_NAMES)[number];
-export const LISTENING_ACCENTS: readonly AccentName[] = ["soft-nod", "tilt", "shake", "glance"];
+export const LISTENING_ACCENTS: readonly AccentName[] = ["soft-nod", "tilt", "shake", "glance", "double-nod"];
+export const IDLE_ACCENTS: readonly AccentName[] = ["soft-nod", "tilt", "shake", "glance", "look-away", "look-around", "look-up", "look-down", "double-take", "double-nod", "bow", "wiggle", "hop", "sigh", "doze"];
 
-/** While listening, the app must ask for a gesture by name. */
+/** The gestures an app can ask for by name during an activity. */
+export function accentsFor(activity: Activity): readonly AccentName[] {
+  if (activity === "speaking") return ACCENT_NAMES;
+  return activity === "listening" ? LISTENING_ACCENTS : activity === "idle" ? IDLE_ACCENTS : [];
+}
+
+/** Outside speech, the app must ask for a gesture by name. */
 export function canAccent(activity: Activity, kind?: AccentName) {
-  return activity === "speaking" || (activity === "listening" && kind !== undefined && LISTENING_ACCENTS.includes(kind));
+  return activity === "speaking" || (kind !== undefined && accentsFor(activity).includes(kind));
 }
 
 /** What a call asks for: one kind, or whichever the weights pick. */
@@ -215,7 +222,7 @@ export type Accent = {
   beat: number | null;
   /** Each firing goes the other way from the last. */
   turns?: boolean;
-  /** How likely a call that names no kind is to pick it, against the others. */
+  /** How likely a call that names no kind is to pick it, against the others. At 0 it only comes by name. */
   weight: number;
   /** How many other accents fire before it may be picked again. */
   rest: number;
@@ -498,6 +505,186 @@ export const ACCENTS: Record<AccentName, Accent> = {
       sag: [{ at: 0, to: -0.3, hz: 4 }, { at: 16, to: 0, hz: 1.5 }],
       nod: [{ at: 0, to: 0.35, hz: 4 }, { at: 16, to: 0, hz: 1.6 }],
       lift: [{ at: 0, to: -0.2, hz: 4 }, { at: 16, to: 0, hz: 1.6 }],
+    },
+  },
+  // The acts: longer moves that stand on their own, for a figure that is waiting or greeting. They have no word to land on,
+  // so they have no stroke or beat, their preparation is always played, and a call that names no kind never picks one.
+  // Their shapes and timings are set by eye.
+  // The eyes go to one side and the head follows. It rests there, sweeps over to the other side, rests again and comes home.
+  "look-around": {
+    evokes: "Taking in the room. Waiting, with nothing to do.",
+    why: "Lasseter 1994: the eyes lead the head. The rests between the turns are what make it look at something.",
+    when: "Now and then while idle. On arriving somewhere new.",
+    lag: { eyes: 0, head: 3, body: 6 },
+    stroke: null,
+    beat: null,
+    weight: 0,
+    rest: 0,
+    moves: {
+      gazeX: [{ at: 0, to: 0.7 }, { at: 34, to: -0.7, hz: 3.5 }, { at: 76, to: 0, hz: 3 }],
+      gazeY: [{ at: 0, to: 0.15 }, { at: 34, to: 0.35, hz: 3 }, { at: 76, to: 0, hz: 3 }],
+      turn: [{ at: 0, to: 1.5, hz: 1.5 }, { at: 34, to: -1.5, hz: 1.2 }, { at: 76, to: 0, hz: 1.4 }],
+      nod: [{ at: 0, to: -0.2, hz: 1.5 }, { at: 36, to: 0.4, hz: 2 }, { at: 46, to: -0.3, hz: 1.5 }, { at: 76, to: 0, hz: 1.4 }],
+      roll: [{ at: 0, to: 0.5, hz: 1.3 }, { at: 34, to: -0.6, hz: 1.1 }, { at: 76, to: 0, hz: 1.3 }],
+      sway: [{ at: 0, to: 0.6, hz: 1 }, { at: 34, to: -0.6, hz: 0.9 }, { at: 76, to: 0, hz: 1.1 }],
+    },
+  },
+  // The eyes go up, the head tips back after them and rises, and it stays there for about a second.
+  "look-up": {
+    evokes: "Something above it caught its eye.",
+    why: "Lasseter 1994: the eyes lead the head.",
+    when: "Pointing the user to something above it: a menu, a notice.",
+    lag: { eyes: 0, head: 3, body: 6 },
+    stroke: null,
+    beat: null,
+    weight: 0,
+    rest: 0,
+    moves: {
+      gazeY: [{ at: 0, to: 1.4 }, { at: 30, to: 0, hz: 3 }],
+      wide: [{ at: 2, to: 0.3, hz: 3 }, { at: 28, to: 0, hz: 2 }],
+      nod: [{ at: 0, to: -2.4, hz: 1.8 }, { at: 30, to: 0, hz: 1.6 }],
+      lift: [{ at: 0, to: 1, hz: 1.8 }, { at: 30, to: 0, hz: 1.6 }],
+      sag: [{ at: 0, to: -0.4, hz: 1.6 }, { at: 30, to: 0, hz: 1.4 }],
+    },
+  },
+  // The eyes drop, the head tips down after them and the shoulders follow, and it stays there for about a second.
+  "look-down": {
+    evokes: "Something below it caught its eye.",
+    why: "Lasseter 1994: the eyes lead the head.",
+    when: "Pointing the user to something below it: a field to type in, a button.",
+    lag: { eyes: 0, head: 3, body: 6 },
+    stroke: null,
+    beat: null,
+    weight: 0,
+    rest: 0,
+    moves: {
+      gazeY: [{ at: 0, to: -1.3 }, { at: 30, to: 0, hz: 3 }],
+      nod: [{ at: 0, to: 2.4, hz: 1.8 }, { at: 30, to: 0, hz: 1.6 }],
+      lift: [{ at: 0, to: -0.8, hz: 1.8 }, { at: 30, to: 0, hz: 1.6 }],
+      lean: [{ at: 0, to: 1, hz: 1.6 }, { at: 30, to: 0, hz: 1.4 }],
+    },
+  },
+  // A passing look to one side, home for a moment, then a snap back to the same side with wide eyes.
+  "double-take": {
+    evokes: "Wait, what was that?",
+    why: "The stage double take: the first look sees nothing, and the second one does.",
+    when: "Something unexpected turns up. Rare.",
+    lag: { eyes: 0, head: 2, body: 4 },
+    stroke: null,
+    beat: null,
+    weight: 0,
+    rest: 0,
+    moves: {
+      gazeX: [{ at: 0, to: 0.8 }, { at: 11, to: 0 }, { at: 19, to: 0.8, hz: 8 }, { at: 46, to: 0, hz: 3 }],
+      wide: [{ at: 22, to: 1, hz: 8 }, { at: 40, to: 0, hz: 2 }],
+      turn: [{ at: 0, to: 1.3, hz: 3 }, { at: 11, to: 0, hz: 3 }, { at: 21, to: 1.5, hz: 5 }, { at: 46, to: 0, hz: 1.6 }],
+      nod: [{ at: 18, to: 0.5, hz: 5 }, { at: 21, to: -0.7, hz: 6 }, { at: 46, to: 0, hz: 1.6 }],
+      lift: [{ at: 18, to: -0.5, hz: 5 }, { at: 21, to: 1, hz: 6 }, { at: 40, to: 0, hz: 1.6 }],
+      sag: [{ at: 21, to: -0.8, hz: 5 }, { at: 40, to: 0, hz: 1.6 }],
+    },
+  },
+  // Two nods in a row, the second one smaller.
+  "double-nod": {
+    evokes: "Yes. Got it.",
+    why: "McClave 2000: head movements carry meaning of their own. The counterpart of the shake.",
+    when: "Confirming what the user asked for. While listening, to say go on.",
+    lag: { eyes: 0, head: 1, body: 3 },
+    stroke: null,
+    beat: null,
+    weight: 0,
+    rest: 0,
+    moves: {
+      gazeY: [{ at: 0, to: -0.3 }, { at: 16, to: 0, hz: 3 }],
+      nod: [{ at: 0, to: 1.5, hz: 4 }, { at: 5, to: -0.2, hz: 4 }, { at: 10, to: 1, hz: 4 }, { at: 15, to: 0, hz: 2.6 }],
+      lift: [{ at: 0, to: -0.9, hz: 4 }, { at: 5, to: 0.1, hz: 4 }, { at: 10, to: -0.6, hz: 4 }, { at: 15, to: 0, hz: 2.6 }],
+      sag: [{ at: 0, to: 0.4, hz: 3 }, { at: 15, to: 0, hz: SOFT }],
+    },
+  },
+  // It draws up a little, bends deep with its eyes down, waits there and comes up slowly.
+  bow: {
+    evokes: "Hello. Thank you. Goodbye.",
+    why: "A bow greets and thanks. The small rise first is anticipation, as in Johnston note 7.",
+    when: "Greeting the user, thanking them or taking leave.",
+    lag: { eyes: 0, head: 2, body: 4 },
+    stroke: null,
+    beat: null,
+    weight: 0,
+    rest: 0,
+    moves: {
+      gazeY: [{ at: 0, to: 0.2 }, { at: 6, to: -0.9, hz: 3 }, { at: 26, to: 0, hz: 2 }],
+      nod: [{ at: 0, to: -0.6, hz: 3 }, { at: 6, to: 4, hz: 2 }, { at: 24, to: 0, hz: 1.3 }],
+      lift: [{ at: 0, to: 0.5, hz: 3 }, { at: 6, to: -2.6, hz: 2 }, { at: 24, to: 0, hz: 1.3 }],
+      sag: [{ at: 0, to: -0.4, hz: 3 }, { at: 6, to: 1.6, hz: 1.8 }, { at: 25, to: 0, hz: 1.2 }],
+    },
+  },
+  // The shoulders swing from side to side, the head tips against them and it bobs on every swing.
+  wiggle: {
+    evokes: "Joy. A little dance.",
+    why: "Thomas and Johnston: overlapping action. The head goes against the shoulders and never arrives with them.",
+    when: "Good news. Something the user finished.",
+    lag: { body: 0, head: 2, eyes: 4 },
+    stroke: null,
+    beat: null,
+    weight: 0,
+    rest: 0,
+    moves: {
+      sway: [{ at: 0, to: 2, hz: 3 }, { at: 8, to: -2, hz: 3 }, { at: 16, to: 2, hz: 3 }, { at: 24, to: -1.6, hz: 3 }, { at: 32, to: 0, hz: 2 }],
+      roll: [{ at: 0, to: -2, hz: 3 }, { at: 8, to: 2, hz: 3 }, { at: 16, to: -2, hz: 3 }, { at: 24, to: 1.6, hz: 3 }, { at: 32, to: 0, hz: 2 }],
+      lift: [{ at: 0, to: 0.9, hz: 4 }, { at: 4, to: -0.4, hz: 4 }, { at: 8, to: 0.9, hz: 4 }, { at: 12, to: -0.4, hz: 4 }, { at: 16, to: 0.9, hz: 4 }, { at: 20, to: -0.4, hz: 4 }, { at: 24, to: 0.9, hz: 4 }, { at: 32, to: 0, hz: 2.5 }],
+      gazeY: [{ at: 0, to: 0.2, hz: 3 }, { at: 28, to: 0, hz: 2 }],
+    },
+  },
+  // It ducks, springs up head and shoulders together, lands a little too deep and comes to rest.
+  hop: {
+    evokes: "Excitement. Here I am.",
+    why: "Thomas and Johnston: anticipation, then squash on the landing.",
+    when: "Appearing on the page. A success. Asking for attention.",
+    lag: { body: 0, head: 1, eyes: 2 },
+    stroke: null,
+    beat: null,
+    weight: 0,
+    rest: 0,
+    moves: {
+      sag: [{ at: 0, to: 1.6, hz: 4 }, { at: 6, to: -3, hz: 5 }, { at: 11, to: 1, hz: 4.5 }, { at: 16, to: 0, hz: 2.4, damping: 0.6 }],
+      lift: [{ at: 0, to: -2, hz: 4 }, { at: 6, to: 2.6, hz: 5 }, { at: 11, to: -1.6, hz: 4.5 }, { at: 16, to: 0, hz: 2.4, damping: 0.6 }],
+      nod: [{ at: 0, to: 0.8, hz: 4 }, { at: 6, to: -0.8, hz: 5 }, { at: 11, to: 0.5, hz: 4 }, { at: 16, to: 0, hz: 2.4 }],
+      wide: [{ at: 5, to: 0.4, hz: 6 }, { at: 13, to: 0, hz: 2.5 }],
+    },
+  },
+  // A slow breath in that lifts it, then head and shoulders sink past their place, stay low and come back.
+  sigh: {
+    evokes: "Relief, or a small disappointment.",
+    why: "A long breath out lowers the shoulders. Slow and low reads as low arousal (Saerbeck and Bartneck 2010).",
+    when: "Something failed. A long job is over.",
+    lag: { body: 0, head: 3, eyes: 5 },
+    stroke: null,
+    beat: null,
+    weight: 0,
+    rest: 0,
+    moves: {
+      sag: [{ at: 0, to: -1.4, hz: 1.2 }, { at: 18, to: 3, hz: 1.4 }, { at: 42, to: 0, hz: 0.9 }],
+      lift: [{ at: 0, to: 1, hz: 1.2 }, { at: 18, to: -3.2, hz: 1.4 }, { at: 42, to: 0, hz: 0.9 }],
+      nod: [{ at: 0, to: -0.8, hz: 1.2 }, { at: 18, to: 2.8, hz: 1.4 }, { at: 42, to: 0, hz: 0.9 }],
+      gazeY: [{ at: 0, to: 0.2, hz: 1.5 }, { at: 18, to: -0.7, hz: 1.6 }, { at: 42, to: 0, hz: 1.4 }],
+    },
+  },
+  // The head sinks in two steps with the eyes growing heavy, then jerks up wide awake and settles.
+  doze: {
+    evokes: "Nodding off, and catching itself.",
+    why: "A drowsy head drops in steps and snaps back up.",
+    when: "A long time with nothing to do.",
+    lag: { eyes: 0, head: 3, body: 5 },
+    stroke: null,
+    beat: null,
+    weight: 0,
+    rest: 0,
+    moves: {
+      gazeY: [{ at: 0, to: -0.5, hz: 1 }, { at: 66, to: 0.2, hz: 7 }, { at: 80, to: 0, hz: 2.5 }],
+      wide: [{ at: 0, to: -1, hz: 0.6 }, { at: 30, to: -2.2, hz: 0.7 }, { at: 65, to: 0.9, hz: 8 }, { at: 78, to: 0, hz: 1.8 }],
+      nod: [{ at: 0, to: 1.4, hz: 0.6 }, { at: 24, to: 0.9, hz: 1 }, { at: 34, to: 3.4, hz: 0.7 }, { at: 65, to: -0.9, hz: 5 }, { at: 76, to: 0, hz: 1.8 }],
+      lift: [{ at: 0, to: -0.8, hz: 0.6 }, { at: 34, to: -2, hz: 0.7 }, { at: 65, to: 0.9, hz: 5 }, { at: 76, to: 0, hz: 1.8 }],
+      roll: [{ at: 0, to: 0.6, hz: 0.6 }, { at: 34, to: 1.4, hz: 0.7 }, { at: 65, to: 0, hz: 5 }],
+      sag: [{ at: 0, to: 0.8, hz: 0.6 }, { at: 65, to: -0.7, hz: 5 }, { at: 76, to: 0, hz: 1.6 }],
     },
   },
 };

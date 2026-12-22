@@ -170,7 +170,7 @@ export function mount(canvas: HTMLCanvasElement, figurehead: { readonly state: F
       if (!whole) {
         calmAccents(accents);
         waiting.length = 0;
-      } else if (speaking || state.activity === "listening") {
+      } else {
         dueAccents(accents, waiting, point, dt);
         for (const call of asked) {
           const kind = call.which === "any" ? pickAccent(accents) : call.which;

@@ -4,7 +4,7 @@
 // tools. No React, no DOM, no network.
 import { clampPad, nearestFeeling, PAD_POINTS } from "../feelings/affect-space.ts";
 import { FEELING_NAMES, type FeelingName } from "../feelings/presets.ts";
-import { ACCENT_NAMES, canAccent, LISTENING_ACCENTS, type AccentName } from "../motion/accent-library.ts";
+import { ACCENT_NAMES, accentsFor, canAccent, IDLE_ACCENTS, LISTENING_ACCENTS, type AccentName } from "../motion/accent-library.ts";
 import type { FigureheadStore } from "../state/types.ts";
 
 /** What each named feeling is, in words. The tool's description gives each one with its point, as landmarks for the model. */
@@ -39,6 +39,16 @@ const MOVES: Record<AccentName, string> = {
   "look-away": "a look away while thinking",
   glance: "a glance to one side, this one or that one",
   "lean-in": "a lean towards the user, interest or care",
+  "look-around": "a look to one side and then the other, taking in the room",
+  "look-up": "a look at something above",
+  "look-down": "a look at something below, such as the field to type in",
+  "double-take": "a second, startled look at something unexpected",
+  "double-nod": "two nods, yes or got it",
+  bow: "a bow, hello, thank you or goodbye",
+  wiggle: "a happy little dance",
+  hop: "a small jump, excited or proud",
+  sigh: "a deep breath out, relief or disappointment",
+  doze: "nodding off and waking with a start, after a long wait",
 };
 
 /** The three numbers, and what each end of each one means. */
@@ -79,6 +89,7 @@ export function expressTool(figurehead: FigureheadStore): ExpressTool {
   const needed = `"pleasure", "arousal" and "dominance" must each be a number from -1 to 1.`;
   const gestures = [...ACCENT_NAMES];
   const listening = `While listening, choose from ${LISTENING_ACCENTS.join(", ")}.`;
+  const idle = `While idle, choose from ${IDLE_ACCENTS.join(", ")}.`;
   const moves = gestures.map((name) => `${name} (${MOVES[name]})`).join(", ");
   const gestured = (value: unknown): value is AccentName => (gestures as string[]).includes(value as string);
 
@@ -92,7 +103,7 @@ export function expressTool(figurehead: FigureheadStore): ExpressTool {
         arousal: { type: "number", description: AXES.arousal },
         dominance: { type: "number", description: AXES.dominance },
         hold: { type: "number", description: `Seconds to show it before the face returns to its resting mood, from ${HOLD.least} to ${HOLD.most}. Leave it out to keep the feeling until the next call.` },
-        gesture: { type: "string", enum: gestures, description: `One small movement made now. While speaking, choose any gesture. ${listening} Leave it out in other activities, in ball form or for no gesture. The gestures are ${moves}.` },
+        gesture: { type: "string", enum: gestures, description: `One small movement made now. While speaking, choose any gesture. ${listening} ${idle} Leave it out in other activities, in ball form or for no gesture. The gestures are ${moves}.` },
       },
       required: ["pleasure", "arousal", "dominance"],
       additionalProperties: false,
@@ -125,12 +136,14 @@ export function expressTool(figurehead: FigureheadStore): ExpressTool {
       if (fields.gesture === undefined || fields.gesture === null || fields.gesture === "") return showing;
       const gesture = typeof fields.gesture === "string" ? fields.gesture.trim().toLowerCase().replace(/[\s_]+/g, "-") : fields.gesture;
       if (!gestured(gesture)) {
-        const available = figurehead.state.activity === "listening" ? LISTENING_ACCENTS : gestures;
+        const now = accentsFor(figurehead.state.activity);
+        const available = now.length ? now : gestures;
         return `${showing} No gesture was made. "gesture" must be one of ${available.join(", ")}.`;
       }
       if (figurehead.state.form !== "figure") return `${showing} No gesture was made. The ball cannot gesture.`;
       if (!canAccent(figurehead.state.activity, gesture)) {
-        const why = figurehead.state.activity === "listening" ? listening : "Gestures show only while speaking or listening.";
+        const { activity } = figurehead.state;
+        const why = activity === "listening" ? listening : activity === "idle" ? idle : "Gestures show only while speaking, listening or idle.";
         return `${showing} No gesture was made. ${why}`;
       }
       try {

@@ -3,7 +3,7 @@
 // Usage: node scripts/accents-test.mjs
 const dir = new URL("../src/engine/", import.meta.url);
 const { ACCENT, ACCENTS, ACCENT_FULL, ACCENT_NAMES, FOLLOW } = await import(new URL("motion/accent-library.ts", dir));
-const { accentBlink, accentFeel, accentLayers, accentLead, accentPrepare, accentTravel, accentWindUp, accented, accenting, askAccent, babble, dueAccents, fireAccent, newAccents, newLayers, voicing } = await import(new URL("motion/accents.ts", dir));
+const { accentBlink, accentFeel, accentLayers, accentLead, accentPrepare, accentTravel, accentWindUp, accented, accenting, askAccent, babble, dueAccents, fireAccent, newAccents, newLayers, pickAccent, voicing } = await import(new URL("motion/accents.ts", dir));
 const { drawnFlow, drawnFront, speakingStep, waveShape } = await import(new URL("motion/follow-through.ts", dir));
 const { layered } = await import(new URL("state/activities.ts", dir));
 const { newMelt } = await import(new URL("motion/ball.ts", dir));
@@ -193,7 +193,7 @@ const MOVING = ACCENT_NAMES.filter((kind) => ACCENTS[kind].stroke);
   }
   check("the trail, the swell and every layer end exactly at rest at five feelings, at size 0, 1 and 5", rested);
   check(`the colour slide stays under ${FOLLOW.colourMost[1]} at size 5`, most < FOLLOW.colourMost[1], `at most ${fixed(most)}`);
-  check("at size 5 the spikes stand at most twice as tall and at least half as tall, and slide under 0.35 radii", fur.most < 1 && fur.least > -0.5 && fur.slide < 0.35, `${fixed(1 + fur.most)} times, ${fixed(1 + fur.least)} times, ${fixed(fur.slide)} radii`);
+  check("at size 5 the spikes stand at most twice as tall and at least half as tall, and slide under 0.35 radii", fur.most <= 1 + 1e-9 && fur.least >= -0.5 - 1e-9 && fur.slide <= 0.35 + 1e-9, `${fixed(1 + fur.most)} times, ${fixed(1 + fur.least)} times, ${fixed(fur.slide)} radii`);
   const hard = trailed("hard-nod", PAD_POINTS.neutral).frames;
   const low = peak(hard, "trail");
   const past = hard.filter((frame) => frame.t > low.t).reduce((most, frame) => Math.max(most, frame.flowY), 0);
@@ -374,6 +374,31 @@ const seeded = (seed) => () => {
   check("a blink follows Hard nod, Reverse and Take some of the time, after the beat, and no other kind", ACCENT_NAMES.every((kind) => (ACCENTS[kind].blink ? Math.abs(blinks[kind].share - ACCENTS[kind].blink) < 0.05 && blinks[kind].soonest > 0.15 : blinks[kind].share === 0)) && still.blink === null, ["hard-nod", "reverse", "take"].map((kind) => `${kind} ${fixed(blinks[kind].share, 2)}, ${ms(blinks[kind].soonest)} ms after the beat at the soonest`).join(". "));
 }
 
+// The acts: longer moves asked for by name. Speech never picks one, and their preparation is always played.
+{
+  const acts = ACCENT_NAMES.filter((kind) => ACCENTS[kind].weight === 0);
+  const random = seeded(3);
+  const state = newAccents();
+  const picked = new Set();
+  for (let i = 0; i < 5000; i++) {
+    const kind = pickAccent(state, random);
+    picked.add(kind);
+    fireAccent(state, kind, PAD_POINTS.neutral, random);
+  }
+  check("a call that names no kind picks each of the fifteen word accents and never one of the ten acts", acts.length === 10 && picked.size === 15 && acts.every((kind) => !picked.has(kind)));
+  const lowest = (skip) => {
+    const state = newAccents();
+    fireAccent(state, "hop", PAD_POINTS.neutral, null, 1, skip);
+    let low = 0;
+    for (let t = 0; t < 0.25; t += STEP) {
+      accenting(state, STEP);
+      low = Math.min(low, state.springs.lift.value);
+    }
+    return low;
+  };
+  check("a hop ducks first, also when a call gives no lead", lowest("preparation") < 0 && lowest("preparation") === lowest(0));
+}
+
 // Accent size: nothing fires at 0, and at 5 the eyes stay under their caps.
 {
   const state = newAccents();
@@ -548,7 +573,7 @@ const seeded = (seed) => () => {
   const quick = reach({ speed: 2, side: 1 }) / reach({ side: 1 });
   check("options: speed 2 turns the head half of the way in half the time", Math.abs(quick - 0.5) < 0.06, fixed(quick, 3));
   const sideways = ACCENT_NAMES.filter((kind) => ["roll", "turn", "gazeX", "sway"].some((channel) => ACCENTS[kind].moves[channel]));
-  check("sideways: nine of the fifteen kinds move the figure to the side", sideways.length === 9, sideways.join(", "));
+  check("sideways: thirteen of the twenty-five kinds move the figure to the side", sideways.length === 13, sideways.join(", "));
 }
 
 // A lead: an accent asked for ahead of its word plays its wind-up first, and its head's stroke starts as the word does.

@@ -81,7 +81,8 @@ export type FigureheadStore<Name extends string = never> = {
   work: () => void;
   /**
    * While speaking, ask for any accent or leave out the kind to let Figurehead pick.
-   * While listening, ask for `soft-nod`, `tilt`, `shake` or `glance` by name.
+   * While listening, ask for `soft-nod`, `double-nod`, `tilt`, `shake` or `glance` by name.
+   * While idle, ask for one of those, `look-away`, or an act such as `look-around`, `bow` or `hop` by name.
    * Accents only show on the figure. Changing activity cancels pending accents.
    * Throws for an unknown kind or a wrong setting.
    */

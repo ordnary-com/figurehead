@@ -62,7 +62,7 @@ export function newAccents(): Accents {
  * one of them must be free.
  */
 export function pickAccent(state: Accents, random = Math.random, among: readonly AccentName[] = ACCENT_NAMES): AccentName {
-  const free = among.filter((name) => state.waits[name] === 0);
+  const free = among.filter((name) => ACCENTS[name].weight > 0 && state.waits[name] === 0);
   let roll = random() * free.reduce((sum, name) => sum + ACCENTS[name].weight, 0);
   for (const name of free) {
     roll -= ACCENTS[name].weight;

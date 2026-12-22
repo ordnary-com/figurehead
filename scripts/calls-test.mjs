@@ -123,6 +123,7 @@ function fakeCanvas() {
 }
 
 // accent(): what is asked for, and when nothing is.
+const IDLE_ACCENTS_WANTED = "soft-nod,shake,tilt,look-away,glance,look-around,look-up,look-down,double-take,double-nod,bow,wiggle,hop,sigh,doze";
 {
   const figurehead = createFigurehead({ figure: "visitor" });
   const live = madeOf(figurehead).live;
@@ -132,7 +133,10 @@ function fakeCanvas() {
   figurehead.subscribe(() => calls++);
   figurehead.accent("hard-nod");
   figurehead.accent();
-  check("accent() while idle does nothing and throws no error", asks.length === 0 && calls === 0 && figurehead.state.activity === "idle");
+  check("a word beat or accent() without a name does nothing while idle and throws no error", asks.length === 0 && calls === 0 && figurehead.state.activity === "idle");
+  for (const name of ACCENT_NAMES) figurehead.accent(name);
+  check("idle accepts the gestures that stand on their own", asks.map((ask) => ask.which).join(",") === IDLE_ACCENTS_WANTED && calls === 0, asks.map((ask) => ask.which).join(", "));
+  asks.length = 0;
   for (const activity of ["think", "work"]) {
     figurehead[activity]();
     figurehead.accent("shake");
@@ -143,7 +147,7 @@ function fakeCanvas() {
   calls = 0;
   figurehead.accent();
   for (const name of ACCENT_NAMES) figurehead.accent(name);
-  check("listening accepts exactly four named gestures and ignores accent() without a name", asks.map((ask) => ask.which).sort().join(",") === "glance,shake,soft-nod,tilt");
+  check("listening accepts exactly five named gestures and ignores accent() without a name", asks.map((ask) => ask.which).sort().join(",") === "double-nod,glance,shake,soft-nod,tilt");
   check("listening gestures leave the activity and voice alone", figurehead.state.activity === "listening" && live.voice === null && calls === 0);
   check("listening validates settings before dropping a word beat", thrown(() => figurehead.accent("hard-nod", { speed: 0 }))?.includes("speed is 0"));
   asks.length = 0;
@@ -180,7 +184,7 @@ function fakeCanvas() {
   asks.length = 0;
   for (const name of ACCENT_NAMES) figurehead.accent(name);
   check("speaking still accepts every accent", asks.map((ask) => ask.which).join(",") === ACCENT_NAMES.join(","));
-  check("fifteen kinds, in lowercase with hyphens", ACCENT_NAMES.length === 15 && ACCENT_NAMES.every((name) => /^[a-z]+(-[a-z]+)*$/.test(name) && ACCENTS[name]), ACCENT_NAMES.join(", "));
+  check("twenty-five kinds, in lowercase with hyphens", ACCENT_NAMES.length === 25 && ACCENT_NAMES.every((name) => /^[a-z]+(-[a-z]+)*$/.test(name) && ACCENTS[name]), ACCENT_NAMES.join(", "));
 }
 
 // voice(): beside the state.
@@ -252,13 +256,13 @@ function fakeCanvas() {
   madeOf(figurehead).live.asked.add((ask) => asks.push(ask));
   const tool = expressTool(figurehead);
   const warm = { pleasure: 0.5, arousal: 0, dominance: 0.25 };
-  check("the tool's schema needs pleasure, arousal and dominance and takes no named feeling", tool.schema.required.join(",") === "pleasure,arousal,dominance" && !("feeling" in tool.schema.properties) && tool.schema.properties.gesture.enum.length === 15);
+  check("the tool's schema needs pleasure, arousal and dominance and takes no named feeling", tool.schema.required.join(",") === "pleasure,arousal,dominance" && !("feeling" in tool.schema.properties) && tool.schema.properties.gesture.enum.length === 25);
   check("the tool's description gives each of the eleven feelings with its point", FEELING_NAMES.every((name) => tool.description.includes(`${name} (`)) && tool.description.includes("delighted (very pleased) at 1, 1, 1"));
-  const idle = tool.run({ ...warm, gesture: "tilt" });
+  const idle = tool.run({ ...warm, gesture: "hard-nod" });
   check("the three numbers are shown as given, and the line back names the nearest feeling", figurehead.state.feeling.pleasure === 0.5 && figurehead.state.feeling.arousal === 0 && figurehead.state.feeling.dominance === 0.25 && idle.includes("Showing pleasure 0.5, arousal 0, dominance 0.25, nearest to warm."), idle);
-  check("a gesture asked for while idle leaves the feeling shown and says why none was made", asks.length === 0 && idle.includes("only while speaking or listening"), idle);
+  check("a word beat while idle leaves the feeling shown and names the available gestures", asks.length === 0 && idle.includes("While idle, choose from") && idle.includes("look-around"), idle);
   figurehead.listen();
-  const choices = "While listening, choose from soft-nod, tilt, shake, glance.";
+  const choices = "While listening, choose from soft-nod, tilt, shake, glance, double-nod.";
   check("the tool lists the listening gestures", tool.schema.properties.gesture.description.includes(choices));
   const skipped = tool.run({ ...warm, gesture: "hard-nod" });
   check("a word beat while listening leaves the feeling shown and names the available gestures", asks.length === 0 && skipped.includes("nearest to warm") && skipped.includes(choices), skipped);
