@@ -4,6 +4,8 @@ Everything Figurehead can do. For an introduction, see the [README](../README.md
 
 ## Usage
 
+The examples on this page use React. The figurehead and its methods are the same in every framework. [Other frameworks](#other-frameworks) lists what differs.
+
 `@ordnary/figurehead` needs React 18 or 19 and a browser with WebGL.
 
 ```sh
@@ -367,7 +369,7 @@ One test with a realtime voice model compared two settings of the model's thinki
 
 ## API reference
 
-The package exports ten values and sixteen types.
+`@ordnary/figurehead` exports ten values and sixteen types.
 
 ### Exports
 
@@ -479,6 +481,38 @@ Without `side`, each sideways movement goes the opposite way from the previous o
 The default `label` is "A figure with two glowing eyes".
 
 When the user's system asks for reduced motion, the component renders still frames.
+
+### Other frameworks
+
+| Import from | Component | Versions |
+|---|---|---|
+| `@ordnary/figurehead` | `<Figurehead>` | React 18 and 19, Next.js |
+| `@ordnary/figurehead/angular` | `<ordnary-figurehead>`, exported as `Figurehead` | Angular 20 and later |
+| `@ordnary/figurehead/vue` | `<Figurehead>` | Vue 3.3 and later |
+| `@ordnary/figurehead/core` | None. Use `mountFigurehead`. | No framework |
+
+The Angular and Vue components take `figurehead`, `target`, `framing`, `still` and `label`, as in [Props](#props). Set `class` and `style` on the component itself. `target` also takes a DOM element. In Angular, pass a template variable such as `#button`, or the `nativeElement` of an `ElementRef`. In Vue, pass the value of a template ref.
+
+These three entry points export everything `@ordnary/figurehead` does, except `useFigurehead`. Use `figurehead.subscribe` to follow the state. They also export `mountFigurehead`.
+
+`mountFigurehead(canvas, figurehead, options)` draws on a canvas you made yourself. `options` can hold `target`, `framing` and `still`. It returns an object with two methods: `update(options)` replaces the options, and `destroy()` stops drawing. It renders still frames when the user's system asks for reduced motion. In Svelte:
+
+```svelte
+<script>
+  import { onMount } from 'svelte'
+  import { createFigurehead, mountFigurehead } from '@ordnary/figurehead/core'
+
+  const figurehead = createFigurehead({ figure: 'visitor' })
+  let canvas
+
+  onMount(() => {
+    const view = mountFigurehead(canvas, figurehead)
+    return () => view.destroy()
+  })
+</script>
+
+<canvas bind:this={canvas} role="img" aria-label="Assistant" style="width: 160px; height: 160px"></canvas>
+```
 
 ### The agent tool
 

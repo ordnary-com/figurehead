@@ -3,7 +3,7 @@
 <a href="package.json"><img src="https://img.shields.io/badge/npm-v0.2.0-CB3837?logo=npm&logoColor=white" alt="npm version"></a>
 <a href="https://discord.ordnary.com"><img src="https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
 
-Figurehead is a React component that gives your AI assistant an animated face. People can see when it is listening, when it is thinking and how it feels about what it says, instead of watching a row of loading dots.
+Figurehead gives your AI assistant an animated face. It has components for React, Next.js, Angular and Vue. People can see when it is listening, when it is thinking and how it feels about what it says, instead of watching a row of loading dots.
 
 You tell it what the assistant is doing, and it moves to match. It leans in while it listens and nods when you ask it to, gathers into a ball while it works, and moves with the volume of a voice when it speaks. It can follow the pointer or look at the part of the page it is talking about. There are eleven feelings, and it can show every point in between. A language model can also choose the feeling itself, through a tool you add to your agent.
 
@@ -28,11 +28,20 @@ See it move in the [live demo](https://figurehead.ordnary.com).
 npm install @ordnary/figurehead
 ```
 
-Figurehead needs React 18 or 19 and a browser with WebGL.
+Figurehead needs a browser with WebGL, and one of these:
+
+| Framework | Version | Import from |
+| --- | --- | --- |
+| [React](#react-and-nextjs) and [Next.js](#react-and-nextjs) | React 18 or 19 | `@ordnary/figurehead` |
+| [Angular](#angular) | 20 or later | `@ordnary/figurehead/angular` |
+| [Vue](#vue) | 3.3 or later | `@ordnary/figurehead/vue` |
+| [Anything else](#without-a-framework) | | `@ordnary/figurehead/core` |
 
 ## Quick start
 
-This is Bobby, in Ordnary's blue:
+### React and Next.js
+
+This is Bobby, in Ordnary's blue. In Next.js, keep `'use client'` at the top, and use the component on any page:
 
 ```tsx
 'use client'
@@ -59,7 +68,56 @@ export function Bobby() {
 }
 ```
 
-`<Figurehead>` fills its parent element and has a transparent background. Visitors who ask for reduced motion see a still image.
+### Angular
+
+```ts
+import { Component } from '@angular/core'
+import { Figurehead, createFigurehead } from '@ordnary/figurehead/angular'
+
+@Component({
+  selector: 'app-assistant',
+  imports: [Figurehead],
+  template: `
+    <div style="width: 160px; height: 160px">
+      <ordnary-figurehead [figurehead]="figurehead" framing="face" label="Assistant" />
+    </div>
+  `,
+})
+export class Assistant {
+  readonly figurehead = createFigurehead({ figure: 'sprout', restingMood: 'delighted' })
+}
+```
+
+### Vue
+
+```vue
+<script setup lang="ts">
+import { Figurehead, createFigurehead } from '@ordnary/figurehead/vue'
+
+const figurehead = createFigurehead({ figure: 'sprout', restingMood: 'delighted' })
+</script>
+
+<template>
+  <div style="width: 160px; height: 160px">
+    <Figurehead :figurehead="figurehead" framing="face" label="Assistant" />
+  </div>
+</template>
+```
+
+### Without a framework
+
+```ts
+import { createFigurehead, mountFigurehead } from '@ordnary/figurehead/core'
+
+const figurehead = createFigurehead({ figure: 'sprout', restingMood: 'delighted' })
+const view = mountFigurehead(document.querySelector('canvas')!, figurehead, { framing: 'face' })
+
+view.destroy() // when the canvas leaves the page
+```
+
+Give the canvas a size, `role="img"` and an `aria-label`.
+
+The component fills its parent element and has a transparent background. Visitors who ask for reduced motion see a still image.
 
 ## Overview
 
@@ -206,7 +264,7 @@ figurehead.character({ figure: 'lantern' }) // another figure, with the same fee
 | Directory | Contents |
 | --- | --- |
 | [`src/core`](src/core) | The avatar itself: feelings, movement, characters and drawing. |
-| [`src/react`](src/react) | The React component and what the package exports. |
+| [`src/react`](src/react), [`src/angular`](src/angular), [`src/vue`](src/vue) | The component for each framework. |
 | [`demo`](demo) | The landing page with the live demo, on [figurehead.ordnary.com](https://figurehead.ordnary.com). |
 | [`scripts`](scripts) | The tests. |
 | [`docs`](docs) | The full reference and development. |
